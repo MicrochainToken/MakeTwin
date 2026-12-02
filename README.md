@@ -10,6 +10,8 @@
 
 MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. **Version 1.0 focuses on mechanical products**; support for other kinds of product is planned for later releases.
 
+**[Try the live demo](https://microchaintoken.github.io/MakeTwin/livedemo/)**
+
 <p align="center"><img src="docs/demo.gif" width="720" alt="MakeTwin demo: a guided take-apart tour of a radial engine"></p>
 
 ## What you get
