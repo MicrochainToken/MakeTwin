@@ -1,6 +1,7 @@
 # Allow only reusable skill resources. Product inputs and credentials stay out.
 **
 !Dockerfile
+!compose.yaml
 !requirements.txt
 !VERSION
 !SKILL.md
@@ -31,3 +32,6 @@
 **/renders/**
 **/agent-home/**
 **/ops/**
+
+# Retain the public packaging recipe inside the installed skill.
+!.dockerignore
