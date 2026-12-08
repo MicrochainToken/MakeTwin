@@ -1,0 +1,88 @@
+name: Docker integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'compose.yaml'
+      - 'requirements.txt'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'examples/**'
+      - 'templates/**'
+      - 'docs/DOCKER.md'
+      - '.github/workflows/docker.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build from the public ZIP
+        run: |
+          python scripts/package_showcase.py --out "$RUNNER_TEMP/maketwin.zip"
+          unzip -q "$RUNNER_TEMP/maketwin.zip" -d "$RUNNER_TEMP/package"
+          echo "COMPOSE_FILE=$RUNNER_TEMP/package/mechanical-explorer-test/compose.yaml" >> "$GITHUB_ENV"
+          echo "MAKETWIN_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "MAKETWIN_GID=$(id -g)" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP/package/mechanical-explorer-test"
+          mkdir -p inputs output docs/livedemo
+          echo 'private build-context sentinel' > inputs/private.txt
+          echo 'private build-context sentinel' > .env.private
+          echo 'hosted demo sentinel' > docs/livedemo/private.txt
+          docker compose build tools
+          docker compose run --rm tools bash -ec '
+            test ! -e /opt/maketwin/inputs/private.txt
+            test ! -e /opt/maketwin/.env.private
+            test ! -e /opt/maketwin/docs/livedemo/private.txt
+            test "$(cat /work/inputs/private.txt)" = "private build-context sentinel"
+            if touch /work/inputs/should-not-write 2>/dev/null; then exit 1; fi
+          '
+      - name: Check tools, regressions and persistent export
+        run: |
+          docker compose run --rm tools
+          docker compose run --rm tools bash /opt/maketwin/tests/run_tests.sh /work/output/tests
+          docker compose run --rm tools python3 /opt/maketwin/scripts/doctor.py --smoke --out /work/output/example
+          output="$RUNNER_TEMP/package/mechanical-explorer-test/output"
+          test -s "$output/example/model.glb"
+          test -s "$output/example/explorer.json"
+          test "$(stat -c %u "$output/example/model.glb")" = "$(id -u)"
+      - name: Browser against container viewer
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.1
+          npx playwright install --with-deps chromium
+          docker compose up -d viewer
+          python - <<'PY'
+          import time, urllib.request
+          for attempt in range(100):
+              try:
+                  urllib.request.urlopen('http://127.0.0.1:8000/example/', timeout=1).close()
+                  break
+              except OSError:
+                  time.sleep(.1)
+          else:
+              raise SystemExit('Container viewer did not start')
+          PY
+          node tests/browser_smoke.cjs http://127.0.0.1:8000/example/ "$RUNNER_TEMP/browser" http://127.0.0.1:8000/tests/
+      - name: Stop viewer
+        if: always()
+        run: docker compose down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maketwin-docker-evidence
+          path: |
+            ${{ runner.temp }}/package/mechanical-explorer-test/output
+            ${{ runner.temp }}/browser

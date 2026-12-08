@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALL_ID = 'mechanical-explorer-test'
 PUBLIC_DIRS = {'assets', 'docs', 'reference', 'scripts', 'templates', 'examples', 'tests'}
 PUBLIC_ROOT = {'SKILL.md', 'README.md', 'requirements.txt', 'VERSION', 'LICENSE',
-               'CHANGELOG.md', 'PROVENANCE.md', 'CONTRIBUTING.md'}
+               'CHANGELOG.md', 'PROVENANCE.md', 'CONTRIBUTING.md',
+               'Dockerfile', 'compose.yaml', '.dockerignore'}
 EXCLUDED_DIRS = {'__pycache__', 'renders', 'output', 'node_modules', 'inputs', 'ops', 'agent-home'}
 SUFFIXES = {'.md', '.py', '.sh', '.js', '.cjs', '.html', '.css', '.json', '.txt',
             '.yaml', '.yml', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.woff', '.woff2'}
@@ -22,6 +23,9 @@ def skill_files(root=ROOT):
     for path in sorted(root.rglob('*')):
         rel = path.relative_to(root)
         if not path.is_file() or path.is_symlink():
+            continue
+        if rel.as_posix() == '.dockerignore':
+            yield path
             continue
         if any(part.startswith('.') or part in EXCLUDED_DIRS for part in rel.parts):
             continue

@@ -26,6 +26,11 @@ The skill's install ID is `mechanical-explorer-test`, kept for compatibility. Mo
 
 ## Setup
 
+**Prefer Docker?** Follow the [Docker setup](docs/DOCKER.md) to run the tools and
+bundled example without installing Blender, Python or Poppler on your computer.
+Your coding agent runs on the host with its existing model access. The native
+setup remains available below.
+
 | Tool | When you need it |
 | --- | --- |
 | Blender 4.2+ | Geometry, animation, rendering, and GLB export. See [tested versions](docs/VALIDATION.md). |

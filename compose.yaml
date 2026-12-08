@@ -1,0 +1,21 @@
+name: maketwin
+services:
+  tools:
+    image: maketwin:local
+    platform: linux/amd64
+    build: .
+    user: "${MAKETWIN_UID:-1000}:${MAKETWIN_GID:-1000}"
+    init: true
+    volumes:
+      - ./inputs:/work/inputs:ro
+      - ./output:/work/output
+  viewer:
+    image: maketwin:local
+    platform: linux/amd64
+    user: "${MAKETWIN_UID:-1000}:${MAKETWIN_GID:-1000}"
+    init: true
+    command: ["python3", "-m", "http.server", "8000", "--bind", "0.0.0.0", "--directory", "/work/output"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./output:/work/output:ro
