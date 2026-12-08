@@ -99,6 +99,14 @@ browser checks run separately in the Docker CI workflow using Playwright on the
 host against the container-served viewer. Passing these tests verifies tooling,
 not the fidelity of a reconstructed product.
 
+## Third-party software
+
+The image retains Blender’s bundled notices, Node.js’s license at
+`/usr/share/doc/nodejs/LICENSE`, and Debian package notices under
+`/usr/share/doc`. The viewer’s existing third-party licenses remain alongside
+its assets. This workflow builds a local image; it does not publish an image to
+a container registry.
+
 ## Troubleshooting
 
 - **Cannot connect to Docker:** start Docker Desktop or your Docker Engine service.

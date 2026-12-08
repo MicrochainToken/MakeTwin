@@ -24,6 +24,7 @@ RUN set -eu; \
     tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1; \
     rm /tmp/blender.tar.xz
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/LICENSE /usr/share/doc/nodejs/LICENSE
 COPY requirements.txt /opt/maketwin/requirements.txt
 RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir -r /opt/maketwin/requirements.txt
