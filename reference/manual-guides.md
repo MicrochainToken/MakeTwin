@@ -4,8 +4,8 @@ The model and part metadata are the primary deliverables. Demonstrate them with 
 state. Independent clips remain optional exploration controls. Never implement the
 guide by autoplaying independent clips that each reset to rest.
 
-Write a storyboard before animation: step ID, instruction, verified manual PDF
-page/figure, initial and resulting state, mechanical targets, action duration, hold,
+Write a storyboard before animation: step ID, instruction, actual source filename
+and feature/page/figure locator, initial and resulting state, supported targets, action duration, hold,
 and pause-after. Keep installation, everyday operation and maintenance as distinct
 supported tasks rather than one arbitrary disassembly tour. Choose one as primary.
 Real-world activities such as filling or app setup may be a caption/hold with an
@@ -20,6 +20,8 @@ g.step("prepare", "Complete the evidenced preparation task", seconds=.5,
 g.step("close", "Close the lid", {lid_hinge:0}, evidence=evidence)
 g.finish()
 ```
+
+For a stationary product, omit `targets` from every step. `finish()` uses a constant rest-pose track to carry the caption/camera timeline through glTF export; it adds no physical joint, glow or product motion. Cite supplied photos by filename and feature when no manual is available.
 
 The example is illustrative, not a validated procedure. Targets are joint objects
 or registered glow parts. All changes use a single track per target; unchanged

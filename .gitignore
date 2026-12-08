@@ -6,6 +6,7 @@
 __pycache__/
 output/
 .c3d-logs/
+.revision/
 .DS_Store
 *.blend
 *.blend1

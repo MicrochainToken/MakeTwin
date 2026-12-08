@@ -20,7 +20,7 @@ Write all sizes and their source in `PLAN.md`.
 
 ## Manuals
 
-- Exploded diagrams list the parts and how they come apart. Use them for the part list and for the `explode` clip's direction.
+- Exploded diagrams support part identity and assembly relationships. Their spacing and arrows may be illustrative; validate a physical removal path separately instead of copying diagram offsets as service motion.
 - Part names in the manual make good labels (`c3d_label`).
 - Assembly steps tell you which parts move and how (slide in, clip on, turn to lock).
 
@@ -36,11 +36,11 @@ When the user gives only a description ("a retro toaster with two slots"):
 
 Render `front` and `right` with `render_views.py` and compare them with the straight-on photos at the same scale:
 
-- overall aspect ratio within about 3 %;
+- overall aspect ratio within about 3 % when a comparable, near-orthogonal reference supports that precision;
 - position of the main features (door edge, control panel, display) within about 5 % of the width;
 - silhouette: the same corners are rounded, the same faces slope.
 
-Fix proportions before adding any further detail.
+Fix proportions before adding any further detail. These are review targets, not accuracy claims from perspective photographs. Record the compared views, measured ratios and uncertainty. Include negative spaces (working clearance, recess depth, openings) and profile transitions as described in [product fidelity](product-fidelity.md).
 
 
 ## Product dimensions versus scene bounds

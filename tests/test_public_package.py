@@ -21,6 +21,15 @@ class PublicPackageTests(unittest.TestCase):
    names={p.relative_to(root).as_posix() for p in module.skill_files(root)}
    self.assertEqual(names,{'SKILL.md'})
 
+ def test_hosted_demos_are_excluded_without_dropping_portable_viewer(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder)
+   for name in ['SKILL.md','docs/livedemo/index.html','docs/livedemo/products/model.glb','docs/livedemo/images/photo.jpg','docs/demo.gif','templates/viewer/model.glb','templates/viewer/part-picker.js']:
+    p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'fixture')
+   names={p.relative_to(root).as_posix() for p in module.skill_files(root)}
+   self.assertFalse(any(name.startswith('docs/livedemo/') for name in names))
+   self.assertTrue({'docs/demo.gif','templates/viewer/model.glb','templates/viewer/part-picker.js'} <= names)
+
  def test_archive_has_version_preview_licenses_and_stable_root(self):
   import json, zipfile
   from unittest.mock import patch

@@ -2,6 +2,24 @@
 
 All notable changes are documented here. This project follows [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-08
+
+### Added
+- Updated branding, hosted live demos and click-to-name part labels in exported viewers.
+- Caption/camera-only tours for stationary products, without invented physical joints or motion.
+- Static-model viewer inspection and browser regressions for part picking and zero-animation models.
+
+### Changed
+- Review assembled proportions, negative spaces, shell continuity and distinctive features before adding hidden detail.
+- Choose evidence-consistent product variants and functional/assembly explanations without requiring an engine-like mechanism.
+- Generalize dense take-apart guidance while preserving the existing install ID and metadata contracts.
+
+### Fixed
+- Keep hosted live-demo assets out of the reusable skill ZIP; remove unused generated backup folders containing server paths.
+- Pair custom model downloads with their matching metadata.
+- Explain HEIC conversion when the default image decoder cannot read phone photos.
+- Include GIF/TIFF drawings in contact sheets, composite transparent images on white, and report missing PDF tools explicitly.
+
 ## [1.0.1] - 2026-11-25
 
 ### Fixed

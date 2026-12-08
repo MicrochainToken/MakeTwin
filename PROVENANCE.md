@@ -11,8 +11,12 @@ not validated manufacturer geometry. The preview manifest preserves its partial
 status. Some inherited evidence notes refer to a manual that is not distributed;
 those references cannot be independently checked from this repository. The
 preview is not a service procedure or evidence of an accepted reconstruction.
-The MakeTwin logo and wordmark are project branding. Demo media are retained
-from 1.0.0; this maintenance release updates tooling and documentation.
+The MakeTwin logo and wordmark are project branding. The engine media are inherited illustrative assets; branding and viewer presentation
+were updated for 1.1.0. The GitHub Pages publication under docs/livedemo/ is
+separate from the reusable skill ZIP and is excluded from that package. Its
+product names and generated depictions do not imply manufacturer endorsement.
+Source-photo/manual rights and permission for public case assets must be
+reviewed separately; this release does not establish those permissions.
 
 The viewer bundles Three.js 0.169.0 and its helpers under MIT. Its core module
 includes a port of Mapbox Earcut 2.2.4 under ISC. Preserve THREE-LICENSE.txt,

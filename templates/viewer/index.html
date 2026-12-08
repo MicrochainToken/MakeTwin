@@ -110,7 +110,7 @@ const params = new URLSearchParams(location.search), file = params.get('model') 
 if (params.get('embed')) document.body.classList.add('embed');
 $('download').href = file;
 const metadataLink = $('download-json');
-metadataLink.href = 'model.manifest.json';
+metadataLink.href = file.replace(/\.glb(?:\?.*)?$/, '.manifest.json');
 let current = -1, displayManifest = {};
 
 function buildDots(p) {
@@ -168,10 +168,19 @@ const g = startGuide({onFrame:(dt,state)=>{state.explorer?.update(dt); if(state.
     if (others.length) { const og = document.createElement('optgroup'); og.label = 'More animations'; others.forEach(c => add(og, c.name, pretty(c.name))); sel.append(og); }
     sel.querySelector('option[value=""]')?.remove();
     $('picker').hidden = sel.options.length < 1;
-    const open = id => { p.select(id); sel.value = id; buildDots(p); render(p); p.playStep(0); };
-    sel.onchange = () => open(sel.value);
-    const start = params.get('clip');
-    open(start && state.clips.some(c => c.name === start) ? start : ShowcaseState.primary(state.clips,state.guides));
+    if (p) {
+      const open = id => { p.select(id); sel.value = id; buildDots(p); render(p); p.playStep(0); };
+      sel.onchange = () => open(sel.value);
+      const start = params.get('clip');
+      open(start && state.clips.some(c => c.name === start) ? start : ShowcaseState.primary(state.clips,state.guides));
+    } else {
+      // Static products still support orbit, selection and the authored take-apart layout.
+      caption.hidden = true;
+      document.querySelector('.controls').hidden = true;
+      $('dots').hidden = true;
+      $('tour').disabled = $('restart').disabled = true;
+      $('metric-parts').textContent = state.manifest.parts?.length || state.partObjects.size;
+    }
     $('loading').hidden = true;
     state.explorer=await installExplorer(state, $('explorer-panel'), file);
     for(const element of [document.querySelector('.controls'),$('dots'),$('guide-select'),$('restart')]){

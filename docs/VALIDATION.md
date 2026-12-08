@@ -1,4 +1,60 @@
-# Validation status — v1.0.1
+# Validation status
+
+## v1.1.0 validation
+
+Release checks on 2026-12-08 use Python 3.11.2, Pillow 13.0.0, Node.js
+22.23.5, Blender 4.2.23 LTS and Chromium 156.0.8078.129 (Playwright 1.65.1).
+Blender's Linux x86-64 binary runs through Rosetta on an ARM Linux container;
+Chromium is native ARM Linux. This is not a native Windows or full platform matrix.
+
+- Clean venv/requirements install and `doctor.py --agent --smoke`: passed.
+- `bash tests/run_tests.sh`: passed the Blender geometry/motion, collision-cache,
+  Boolean, normal/fast-export and camera/render fixtures; all 54 Python tests
+  passed with no skips, and all five Node suites passed.
+- Passive tray fixture: caption/camera-only `how_to_use` exports through both
+  normal and fast paths with a seven-second timeline, no physical joints and no
+  changing product transforms. Actual browser playback retains captions and duration.
+- Chromium: synthetic oven loads its model, manifest and authored layout without
+  console/page errors or failed requests. Separation at 0, .25, .5, .75 and 1,
+  selection, isolation, section/context, reset/replay and mobile framing pass.
+  Dedicated browser fixtures cover click-to-name labels, drag suppression, empty
+  clicks, clear-glass picking, moving label anchors, section clipping and touch.
+  A zero-animation model initializes inspection with hidden playback controls.
+  Custom model names download their matching manifest.
+- Image intake covers GIF/TIFF, transparent palettes, generated-sheet exclusion,
+  missing PDF tools and an actionable HEIC-to-JPEG/PNG conversion failure. HEIC
+  decoding is not included in the default requirements.
+
+### Product trials and limits
+
+Earlier compute trials used the generalized instructions. Their saved outputs
+are useful evaluation cases, not accepted manufacturer reconstructions:
+
+| Product | Parts | Geometry errors / warnings | Technical status |
+| --- | ---: | ---: | --- |
+| Coffee maker | 79 | 18 / 15 | Partial; original run ended without a delivery report. |
+| Office chair | 45 | 10 / 1 | Partial; rest overlaps/coplanar findings remain. |
+| Radial engine | 199 | 2 / 7 | Partial; rear pipe overlaps remain. |
+| Caravan | 156 | 3 / 0 | Partial; seal and wheel-badge findings remain. |
+
+On 2026-12-08, all four saved outputs passed part/layout coverage checks and
+loaded in the current viewer with separation, playback reset and mobile layout,
+without console/page errors or failed resource requests. These checks reused
+saved geometry; they were not new model generations or fresh technical acceptance.
+The caravan material revision preserves its geometry, IDs and animation while
+adding transmitting glazing, subtle directional wood textures and metal finish
+changes. Exported materials load in the browser; this does not prove exact
+manufacturer material or dimensional fidelity.
+
+The coffee-maker trial originally could not read CASE.md and instead used a
+readable evidence file for its product checks, limiting that trial's workflow
+coverage. Photo comparisons and trial reviews retain shape/clearance discrepancies.
+General product fidelity remains unvalidated. The skill supports product-specific
+visual reconstruction and honest partial delivery, not guaranteed engineering
+accuracy. Source photos, manuals and generated trial models remain outside the
+reusable skill package.
+
+## v1.0.1 baseline
 
 The deliverable is a named-part Blender/glTF model plus parts.json with functions,
 evidence, assemblies, interfaces, attachments and supported movement. The viewer

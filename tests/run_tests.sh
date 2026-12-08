@@ -28,13 +28,20 @@ fi
 for code in naming material zfight overlap motion_collision faceted inside_out pivot_far; do
   if grep -q "\"code\": \"$code\"" broken.json; then echo "ok   detects $code"; else echo "FAIL misses $code"; fail=1; fi
 done
-for suite in geometry_regression motion_regression boolean_solver mechanism_bake collision_cache_regression fast_export_regression; do
+for suite in geometry_regression motion_regression boolean_solver mechanism_bake collision_cache_regression fast_export_regression passive_guide_regression; do
   if "$B" -b --python "$SKILL/tests/$suite.py" >"$suite.log" 2>&1; then
     echo "ok   $suite"
   else
     echo "FAIL $suite"; tail -50 "$suite.log"; fail=1
   fi
 done
+if "$B" -b passive-guide.blend --python "$SKILL/scripts/check_model.py" -- --report passive-checks.json >passive-check.log 2>&1 \
+  && "$B" -b passive-guide.blend --python "$SKILL/scripts/export_glb.py" -- --checks passive-checks.json --out passive-guide.glb >passive-export.log 2>&1 \
+  && "$B" -b passive-guide.blend --python "$SKILL/scripts/export_glb.py" -- --checks passive-checks.json --fast-transform-export --out passive-guide-fast.glb >passive-fast-export.log 2>&1; then
+  echo "ok   passive caption/camera guide checks and exports"
+else
+  echo "FAIL passive guide export"; cat passive-check.log passive-export.log passive-fast-export.log; fail=1
+fi
 "$B" -b mechanism-baked.blend --python "$SKILL/scripts/check_model.py" -- --report mechanism-checks.json >mechanism-check.log 2>&1 \
   && "$B" -b mechanism-baked.blend --python "$SKILL/scripts/export_glb.py" -- --checks mechanism-checks.json --out mechanism-baked.glb >mechanism-export.log 2>&1 \
   && echo "ok   baked mechanism checks and exports" || { echo "FAIL baked mechanism export"; cat mechanism-check.log mechanism-export.log; fail=1; }

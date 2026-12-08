@@ -17,9 +17,20 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
-EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".bmp"}
+EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".bmp", ".gif", ".tif", ".tiff"}
+
+
+def reference_image(path):
+    """Read the first frame/page and composite transparency onto white."""
+    try:
+        with Image.open(path) as source:
+            im = ImageOps.exif_transpose(source).convert("RGBA")
+            return Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
+    except UnidentifiedImageError as exc:
+        raise ValueError(f"Cannot decode {path}. Export or convert this image to JPEG or PNG; "
+                         "the default Pillow installation does not include a HEIC decoder.") from exc
 
 
 def font(size):
@@ -56,7 +67,7 @@ def sheets(paths, out_dir, prefix, per_sheet, tile, label=True):
         sheet = Image.new("RGB", (cols * tile, r * (tile + label_h)), "white")
         draw = ImageDraw.Draw(sheet)
         for i, p in enumerate(chunk):
-            im = ImageOps.exif_transpose(Image.open(p)).convert("RGB")
+            im = reference_image(p)
             im.thumbnail((tile - 8, tile - 8))
             x, y = (i % cols) * tile, (i // cols) * (tile + label_h)
             sheet.paste(im, (x + (tile - im.width) // 2, y + (tile - im.height) // 2))
@@ -77,24 +88,33 @@ def main():
     ap.add_argument("--tile", type=int, default=360)
     ap.add_argument("--pdf")
     a = ap.parse_args()
-    src, out = Path(a.input_dir), Path(a.out_dir)
+    src, out = Path(a.input_dir).resolve(), Path(a.out_dir).resolve()
+    if not src.is_dir():
+        ap.error(f"Input directory does not exist: {src}")
+    if a.per_sheet < 1 or a.tile < 32:
+        ap.error("--per-sheet must be positive and --tile must be at least 32")
+    if a.pdf:
+        if not Path(a.pdf).is_file():
+            ap.error(f"PDF does not exist: {a.pdf}")
+        missing = [tool for tool in ("pdftoppm", "pdftotext") if not shutil.which(tool)]
+        if missing:
+            ap.error("PDF intake requires Poppler tools: " + ", ".join(missing))
     out.mkdir(parents=True, exist_ok=True)
-    photos = sorted(p for p in src.rglob("*") if p.suffix.lower() in EXTS and out not in p.parents)
-    index = ["# Contact sheets", ""]
+    photos = sorted(p for p in src.rglob("*") if p.is_file() and p.suffix.lower() in EXTS and out not in p.parents)
+    index = ["# Contact sheets", "", "Multi-frame images and TIFFs show only their first frame/page; inspect additional frames separately when relevant.", ""]
     for name, chunk in sheets(photos, out, "photos", a.per_sheet, a.tile):
         index.append(f"## {name.name}")
         index += [f"- {photos.index(p) + 1}. {p.relative_to(src)}" for p in chunk]
         index.append("")
         print(f"[c3d] wrote {name} ({len(chunk)} photos)")
-    if a.pdf and shutil.which("pdftoppm"):
-        tmp = Path(tempfile.mkdtemp())
-        subprocess.run(["pdftoppm", "-r", "90", "-png", a.pdf, str(tmp / "page")], check=True)
-        pages = sorted(tmp.glob("page*.png"))
-        for name, chunk in sheets(pages, out, "manual", 4, 760):
-            index.append(f"## {name.name}: manual pages {pages.index(chunk[0]) + 1}-{pages.index(chunk[-1]) + 1}")
-            print(f"[c3d] wrote {name} ({len(chunk)} pages)")
-        shutil.rmtree(tmp)
-    if a.pdf and shutil.which("pdftotext"):
+    if a.pdf:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            tmp = Path(temp_dir)
+            subprocess.run(["pdftoppm", "-r", "90", "-png", a.pdf, str(tmp / "page")], check=True)
+            pages = sorted(tmp.glob("page*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
+            for name, chunk in sheets(pages, out, "manual", 4, 760):
+                index.append(f"## {name.name}: manual pages {pages.index(chunk[0]) + 1}-{pages.index(chunk[-1]) + 1}")
+                print(f"[c3d] wrote {name} ({len(chunk)} pages)")
         subprocess.run(["pdftotext", "-layout", a.pdf, str(out / "manual.txt")], check=True)
         print(f"[c3d] wrote {out / 'manual.txt'}")
     (out / "index.md").write_text("\n".join(index) + "\n")
@@ -102,4 +122,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Contact sheet failed: {exc}")

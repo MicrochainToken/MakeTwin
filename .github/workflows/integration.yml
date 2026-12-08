@@ -44,21 +44,21 @@ jobs:
       - name: First-model smoke and browser
         run: |
           python scripts/doctor.py --smoke --out "$RUNNER_TEMP/maketwin-example"
-          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/maketwin-example" > "$RUNNER_TEMP/viewer-server.log" 2>&1 &
+          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP" > "$RUNNER_TEMP/viewer-server.log" 2>&1 &
           viewer_pid=$!
           trap 'kill "$viewer_pid"' EXIT
           python - <<'PY'
           import time, urllib.request
           for attempt in range(50):
               try:
-                  urllib.request.urlopen('http://127.0.0.1:8000', timeout=1).close()
+                  urllib.request.urlopen('http://127.0.0.1:8000/maketwin-example/', timeout=1).close()
                   break
               except OSError:
                   time.sleep(.1)
           else:
               raise SystemExit('Viewer server did not start')
           PY
-          node tests/browser_smoke.cjs http://127.0.0.1:8000 "$RUNNER_TEMP/maketwin-browser"
+          node tests/browser_smoke.cjs http://127.0.0.1:8000/maketwin-example/ "$RUNNER_TEMP/maketwin-browser" http://127.0.0.1:8000/maketwin-tests/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

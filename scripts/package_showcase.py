@@ -31,6 +31,9 @@ def skill_files(root=ROOT):
             continue
         if rel.parts[0] not in PUBLIC_DIRS:
             continue
+        # GitHub Pages demos are a separate publication, not installable skill assets.
+        if rel.parts[:2] == ('docs', 'livedemo'):
+            continue
         if rel.parts[0] == 'reference' and (path.name == 'feeder-v4-storyboard.md' or 'draft' in path.stem):
             continue
         # The shipped preview is one coherent asset set. Other generated models stay out.

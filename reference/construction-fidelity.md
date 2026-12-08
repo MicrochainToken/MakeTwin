@@ -1,6 +1,6 @@
 # Construction fidelity: how real products are put together
 
-Use these construction rules while planning and reviewing a product. Derive every product-specific part, dimension and mechanism from the current supplied evidence.
+Use these construction rules while planning and reviewing a product. Use current supplied evidence for observed construction. Mark unsupported dimensions, hidden construction and mechanisms as inferred or illustrative under SKILL.md; do not manufacture certainty.
 
 ## Parts that stack sit on each other
 
@@ -55,8 +55,9 @@ that reveals a colour (an orange "unlocked" strip) needs that coloured strip in 
 
 - Holes, slots, ribs and slats: count them on the close-up photo, and copy their shape (round, oval,
   curved trapezoid). Do not invent a symmetric pattern.
-- Underside photos are taken with the product turned over, so left and right are mirrored. Record in
-  `PLAN.md` which side each control is on as seen from the front, then place it.
+- Establish underside/back image orientation from asymmetric landmarks; turning an object over does
+  not imply a particular mirror transform. Record in `PLAN.md` which side each control is on as seen
+  from the front, then place it.
 - Note what a feature is next to (for example "switch, then reset, then the cable socket") and keep that
   order.
 - Underneath parts are visible when the product is flipped: receiving sockets for clips and keys,

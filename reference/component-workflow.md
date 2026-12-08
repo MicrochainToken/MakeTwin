@@ -19,7 +19,7 @@ command output so far. Cost ≈ number of steps × conversation size. A good bui
 30–45 steps. Follow these rules:
 
 - **Use the documented API first.** [reference/api.md](api.md) lists the helpers. Read library source only to diagnose a specific failure. Read `examples/mini-oven/build.py` when a construction pattern is needed.
-- **Look at photos through contact sheets:** `python3 SKILL_DIR/scripts/contact_sheet.py INPUT_DIR sheets/ --pdf MANUAL.pdf` makes a few labelled sheets plus `manual.txt`. Open a single original photo or manual page only for a specific detail you cannot read on a sheet (at most about 6 in the whole run).
+- **Look at photos through contact sheets:** `python3 SKILL_DIR/scripts/contact_sheet.py INPUT_DIR sheets/ --pdf MANUAL.pdf` makes a few labelled sheets plus `manual.txt`. Open an original photo or manual page for a specific detail you cannot read on a sheet. Prioritize close-ups of uncertain silhouettes, interfaces and distinctive details; use the agreed budget rather than a fixed image-count cap.
 - **Do not re-read your own files.** You wrote `build.py` and `PLAN.md`; edit them with targeted patches instead of printing them again. Never print large files, logs or JSON reports in full; use `grep`/`head` for the lines you need.
 - **One command per build round:** `SKILL_DIR/scripts/iterate.sh PROJECT_DIR --clips none` builds, checks and renders, printing only summaries. Write `build.py` in whole sub-assemblies. Use small deterministic geometry/motion probes within the initial build when a risky interface is uncertain; do not wait until detail work to discover an impossible path.
 - **Keep `build.py` fast (under about 30 s on a laptop; servers can be 10× slower).** Cut each piece with `shapes.boolean`/`cut_many` while it is still a closed solid, *then* join it to others. Joining overlapping solids first makes an open, non-watertight mesh that forces the slow exact solver on every later cut (several seconds per cut on a 40k-face body). Put many holes in one `cut_many` call on the small panel that has them. Use 16–32 segments for small round features. No custom collision/probe frameworks: `check_model.py` already tests rest overlaps and sampled motion.
@@ -43,11 +43,11 @@ Write `PLAN.md` with:
 2. **Parts list.** One row per part the user could see, touch, remove or that moves: id, name, approximate size, shape strategy (see step 2), material preset/colour/opacity, evidence label, parent part. Mark optional items as included or omitted; included items remain registered even if hidden. Never hide unregistered meshes at zero scale to remove check errors.
 3. **Mating:** how each part attaches (sits on, clips into, hinged at, slides in). Record the receiving pocket/hole, wall thickness, insertion depth and numerical clearance for each fitted or moving interface. Real products have **gaps and seams** (typically 0.5–2 mm between panels). A button needs a pocket, an insert needs a cavity, and a gasket needs its own seat; intersecting solid blocks are insufficient.
 4. **Motions:** every user-visible motion with type (hinge, slide, press, turn, light), axis, pivot location and range. For removal/service clips, give an ordered timeline: prerequisite release/opening, extraction direction, any later lateral move, which parts travel together, and the final pose held by each joint. Every independent clip must work from assembled rest; guides may declare a nonzero initial state explicitly. Read [reference/animations.md](animations.md).
-5. **Details that make it look real:** seams, chamfers, vents, buttons, labels, screws, rubber feet, transparent windows. Order them by how visible they are.
+5. **Recognition features and negative spaces:** record the distinctive profiles, attached features, supports, openings and clearances visible in the evidence, with source image/page and shape strategy. Prioritize these ahead of generic screws, labels and cosmetic detail; follow [product fidelity](product-fidelity.md).
 6. **Assumptions and unknowns.**
-7. **Manual storyboard.** A primary `how_to_use` continuous guide with ordered instructions, manual page/figure evidence, initial state, action durations, end holds and real-world pauses. Preserve state between steps. Independent clips are secondary exploration controls. Read [reference/manual-guides.md](manual-guides.md). **Do not plan or author cameras here**: cameras are a separate pass after the model is finished (step 8).
+7. **Manual storyboard.** A primary `how_to_use` continuous guide with ordered instructions, manual page/figure evidence, initial state, action durations, end holds and real-world pauses. Preserve state between steps. Independent clips are secondary exploration controls. Read [reference/manual-guides.md](manual-guides.md). **Do not plan or author cameras here**: cameras are a separate pass after the model is finished (step 7).
 
-Read [reference/evidence-and-scale.md](evidence-and-scale.md) when you work from photos or a manual. Read [reference/construction-fidelity.md](construction-fidelity.md) too: stacked parts sit on each other, every lock has both halves, one moulded piece stays one part, openings are cut, details are counted from close-ups (underside photos are mirrored).
+Read [reference/evidence-and-scale.md](evidence-and-scale.md) when you work from photos or a manual. Read [reference/construction-fidelity.md](construction-fidelity.md) too: stacked parts sit on each other, every lock has both halves, one moulded piece stays one part, openings are cut, details are counted from close-ups, and image orientation is established from landmarks.
 
 ### 2. Build with `build.py`
 
@@ -68,6 +68,7 @@ Rules (each one prevents a common failure):
 - **Preserve joint frames when nesting.** Use `joints.frame(inner_joint)` as the part passed to an outer joint, and attach `joints.frame(outer_joint)` to the assembly parent. Reparenting an animated joint handle detaches its fixed pivot/axis frame.
 - **A part that sits inside another needs a real pocket.** A battery tray, button, LED lens, drawer or insert must sit in a cavity cut into its host (cut the pocket with `shapes.boolean` before joining the host's pieces), with 0.3–1 mm clearance on every side it slides along. Never place a solid part inside a solid host and rely on `core.allow_contact`; that is the most common source of `overlap` and `motion_collision` errors.
 - **Moving parts hang from joints.** `joints.hinge(...)`, `joints.slider(...)`, `joints.button(...)`, `joints.knob(...)` create a pivot object at the real pivot and parent the part to it. Never animate a part around its own centre when the real pivot is a hinge line.
+- **Review the assembled envelope before interiors.** Compare front, side and rear profiles and key landmark/clearance ratios with the evidence. Close unintended gaps and cover hidden components with the real shell. Preserve genuine access openings. Fix major proportions while dimensions are still shared parameters.
 - **Prove interfaces before adding detail.** Build the major shells with real openings, their inserts and the critical joints first. Pose and check the closed, intermediate and open states before adding vents, labels and screws. Record any necessary plan correction. These probes belong to the initial build; the one-repair limit still applies after the complete first build.
 - **Animations from presets:** `anim.open_close(...)`, `anim.press(...)`, `anim.turn(...)`, `anim.power(...)` for simple motions; `anim.sequence(...)` for prerequisite actions and held poses. `anim.explode(...)` is a radial candidate for unobstructed assemblies, not a general removal path. Use a staged sequence for enclosed parts. Each becomes a named clip in the GLB.
 - **Eased, not robotic, motion.** Every move gets an easing curve (`ease=` on presets, a third item on `anim.sequence` keys, `ease=` on guide steps): `in_out` by default, `out` for lowering into place, `in` for pushing until it latches, `settle` for a lid or door swinging to its stop (only with clearance past the stop), `linear` only for continuous spinning. Add short holds and stagger related parts by 0.1–0.2 s. See [reference/animations.md](animations.md).
@@ -96,7 +97,7 @@ This writes `renders/views.png` (front, back, sides, top, three-quarter) and `re
 
 Fix the most visible problem first. Re-run steps 2–4 within the agreed repair/time/usage budget (one automatic repair round by default for an initial trial). Stop at that boundary and list remaining findings in `REVIEW.md`. Do not silently buy more attempts. Keep each saved revision separate so an old export cannot appear to be the latest build.
 
-### 6. Deliver
+### 6. Export a checked checkpoint
 
 ```
 scripts/blender.sh -b model.blend --python scripts/export_glb.py -- --out model.glb
@@ -108,13 +109,13 @@ Give the user: the GLB, the viewer, `views.png`, the clip sheets, and a short no
 
 ### 7. Camera pass (separate, only after the model is finished)
 
-Spend the modeling budget on geometry and motion first. Directed cameras are presentation only and come last, ideally in their own session with its own small budget.
+Spend the modeling budget on geometry and motion first. Directed cameras are presentation only and come last as a bounded pass in the current session. Start a separate metered session only when the caller explicitly authorizes it.
 
 1. Snapshot the model: `scripts/blender.sh -b model.blend --python scripts/model_fingerprint.py -- --out fingerprint-before.json`.
 2. Read [reference/manual-camera.md](manual-camera.md). In `build.py`, change **only** camera direction: add `camera=dict(...)` to every step of **every** guide (not only `how_to_use`), and call `anim.camera_clip(clip, camera)` once after each independent clip is fully authored. Do not change geometry, materials, part names, joints, motion targets or durations.
 3. Rebuild, run `check_model.py`, then `render_views.py --clips all` and inspect the directed shots once. Fix occluded or cropped shots in at most one round (choose another view, angle or padding; never move the product to make a shot work).
 4. Fingerprint again (`--out fingerprint-after.json`) and compare: `python3 scripts/model_fingerprint.py --compare fingerprint-before.json fingerprint-after.json`. If the model changed, the camera pass is invalid: restore the complete pre-camera delivery (`build.py`, model, GLB, manifest, checks, renders, REVIEW.md), not just `build.py`. Keep a copy of the complete delivery before starting the camera pass so it can be restored.
-5. Export (as in step 6) and add a short "Camera pass" section to `REVIEW.md`: shots changed, remaining occlusions, unverified browser behaviour.
+5. Export (as in step 6), then rerun `verify_delivery.py`, `validate_parts.py` and `audit_explosion.py --minimum 1` against the final saved/exported revision. Add a short "Camera pass" section to `REVIEW.md`: shots changed, remaining occlusions, unverified browser behaviour. Only then deliver the completed asset set.
 
 Deliver the generated GLB, its manifest, and the portable viewer files copied by `export_glb.py`. The page is a step-by-step guide: numbered steps, the instruction as a caption over the model, part labels for the parts each step's camera names, playback with step ticks, and a GLB download button. Add `?embed=1` to embed it in another page.
 
