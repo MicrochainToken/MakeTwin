@@ -134,6 +134,15 @@ def export_flattened(out):
                 si = len(animation['samplers'])
                 animation['samplers'].append(dict(input=input_accessor, output=output_accessor, interpolation='LINEAR'))
                 animation['channels'].append(dict(sampler=si, target=dict(node=nodes[part], path=channel)))
+        if not animation['channels']:
+            # A stationary caption/camera tour still needs a valid portable timeline.
+            # Retain one constant rest-pose channel instead of an empty animation.
+            part = next(iter(tracks))
+            values = tracks[part]['translation']
+            animation['samplers'].append(dict(
+                input=accessor([times[0], times[-1]], 'SCALAR'),
+                output=accessor([values[0], values[-1]], 'VEC3'), interpolation='LINEAR'))
+            animation['channels'].append(dict(sampler=0, target=dict(node=nodes[part], path='translation')))
         document['animations'].append(animation)
         print(f'[c3d] fast export: {name}: {len(animation["channels"])} channels', flush=True)
     for o in parts:

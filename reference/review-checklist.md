@@ -7,6 +7,10 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 - [ ] Main features sit in the right place (door edge, control panel, display, handle).
 - [ ] The outline in front and side views matches: which corners are rounded, which faces slope or curve.
 - [ ] Nothing is missing that is visible in the photos at normal viewing distance.
+- [ ] Working clearances and other negative spaces match the evidence, not just overall bounds.
+- [ ] The assembled shell closes around internals; profile transitions, recesses and deck/panel junctions match front, side and rear evidence. Genuine openings remain open.
+- [ ] Distinctive handles, loops, outlets, guides, supports and selector profiles are checked against close-ups where present; mark unsupported or unseen features unverified.
+- [ ] Variant-specific or optional accessories are included only for the chosen configuration.
 
 ## 2. Parts and construction
 - [ ] Every separate real part is a separate object, and the seams between them are visible as thin gaps.
@@ -18,7 +22,7 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 ## 3. Materials
 - [ ] Each part's colour and gloss matches the photo (see `materials.md`).
 - [ ] Metal parts look metallic, plastic does not.
-- [ ] Glass shows what is behind it.
+- [ ] Glazing transmission, tint and printed regions match the evidence; visible wood grain follows the surface. Check the exported browser materials too.
 - [ ] No pure-black or pure-white surfaces, no mirror-perfect plastic.
 
 ## 4. Motion (per clip sheet: chronological phases and midpoints)
@@ -26,7 +30,7 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 - [ ] Direction is right (doors open outwards, buttons go in).
 - [ ] The end pose is believable (door opening angle, drawer travel).
 - [ ] Nothing passes through anything (`motion_collision` is clean).
-- [ ] Lights visibly change in `power_on`.
+- [ ] If an evidence-supported `power_on` clip exists, its lights visibly change.
 - [ ] Prerequisites are inside the same clip and remain held while later steps move.
 - [ ] Enclosed parts exit through an opening before moving sideways; fixed details ride with their parent.
 - [ ] `explode` has been checked too; all exported clips have actual sheet files.

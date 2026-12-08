@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 45
     env:
       BLENDER_VERSION: '4.2.23'
+      BLENDER_SHA256: 'bea0eb3146be13eae6225409a117b215184f41b7f79e799f97cb3abb8f6dc404'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,31 +35,42 @@ jobs:
       - name: Install pinned Blender
         working-directory: ${{ runner.temp }}
         run: |
-          curl --fail --retry 3 -O "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          curl --fail --retry 3 -O "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}.sha256"
-          grep "blender-${BLENDER_VERSION}-linux-x64.tar.xz" "blender-${BLENDER_VERSION}.sha256" | sha256sum --check -
-          tar -xf "blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          blender_archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          blender_verified=0
+          for blender_origin in \
+            https://download.blender.org/release \
+            https://ftp.halifax.rwth-aachen.de/blender/release; do
+            if curl --fail --location --retry 2 --connect-timeout 20 --max-time 300 \
+              --user-agent 'Mozilla/5.0' --output "$blender_archive" \
+              "${blender_origin}/Blender4.2/${blender_archive}" \
+              && printf '%s  %s\n' "$BLENDER_SHA256" "$blender_archive" | sha256sum --check -; then
+              blender_verified=1
+              break
+            fi
+          done
+          test "$blender_verified" = 1
+          tar -xf "$blender_archive"
           echo "BLENDER=${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender" >> "$GITHUB_ENV"
       - name: Full regression suite
         run: bash tests/run_tests.sh "$RUNNER_TEMP/maketwin-tests"
       - name: First-model smoke and browser
         run: |
           python scripts/doctor.py --smoke --out "$RUNNER_TEMP/maketwin-example"
-          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/maketwin-example" > "$RUNNER_TEMP/viewer-server.log" 2>&1 &
+          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP" > "$RUNNER_TEMP/viewer-server.log" 2>&1 &
           viewer_pid=$!
           trap 'kill "$viewer_pid"' EXIT
           python - <<'PY'
           import time, urllib.request
           for attempt in range(50):
               try:
-                  urllib.request.urlopen('http://127.0.0.1:8000', timeout=1).close()
+                  urllib.request.urlopen('http://127.0.0.1:8000/maketwin-example/', timeout=1).close()
                   break
               except OSError:
                   time.sleep(.1)
           else:
               raise SystemExit('Viewer server did not start')
           PY
-          node tests/browser_smoke.cjs http://127.0.0.1:8000 "$RUNNER_TEMP/maketwin-browser"
+          node tests/browser_smoke.cjs http://127.0.0.1:8000/maketwin-example/ "$RUNNER_TEMP/maketwin-browser" http://127.0.0.1:8000/maketwin-tests/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -4,11 +4,11 @@
 
 **Your digital product explorer.**
 
-[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.0.1-green.svg)](CHANGELOG.md) [![Blender](https://img.shields.io/badge/Blender-4.2%2B-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
+[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](CHANGELOG.md) [![Blender](https://img.shields.io/badge/Blender-4.2%2B-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
 
 </div>
 
-MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. **Version 1.0 focuses on mechanical products**; support for other kinds of product is planned for later releases.
+MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. **Version 1.1.0 extends the workflow to appliances, furniture and other products**, with exterior-first evidence review and product-specific function or assembly explanations. General product fidelity is not yet validated; see [validation status](docs/VALIDATION.md).
 
 <h2 align="center">
   <a href="https://microchaintoken.github.io/MakeTwin/livedemo/">Try the live demo</a>
@@ -28,7 +28,7 @@ The skill's install ID is `mechanical-explorer-test`, kept for compatibility. Mo
 
 | Tool | When you need it |
 | --- | --- |
-| Blender 4.2+ | Geometry, animation, rendering, and GLB export. Locally tested with Blender 5.2. |
+| Blender 4.2+ | Geometry, animation, rendering, and GLB export. See [tested versions](docs/VALIDATION.md). |
 | Python 3.10+ | Setup, image preparation, metadata checks, and the local viewer server. |
 | Pillow | Preparing product photos; included in `requirements.txt`. |
 | Poppler | Reading PDF manuals: `pdftoppm`, `pdftotext`, and `pdfinfo`. |
@@ -98,6 +98,8 @@ and run `scripts/blender.sh -b --python ../maketwin-example/build.py -- --out ..
 ## Make your first model
 
 Use a separate product folder for inputs and generated files. Supply photos from several angles, close-ups of important interfaces, and any available manual or dimensions. You can start with photos alone, or ask the agent for a product-specific photo guide first.
+
+Export HEIC phone photos to JPEG or PNG before intake; the default installation does not include a HEIC decoder. GIF and TIFF inputs use their first frame/page, so supply additional relevant frames separately.
 
 Open this folder in your coding agent and ask:
 
@@ -172,7 +174,7 @@ Choose a new output directory/file:
 
 ```sh
 bash tests/run_tests.sh ./test-output
-python3 scripts/package_showcase.py --out ./maketwin-1.0.1.zip
+python3 scripts/package_showcase.py --out ./maketwin-1.1.0.zip
 ```
 
 These commands make no model calls. The suite includes Blender fixtures, export guards, metadata checks, and viewer tests. The ZIP uses the stable `mechanical-explorer-test/` root and includes VERSION, documentation, examples, tests, the portable viewer and its bundled preview. It excludes local inputs, outputs, caches and Git history.

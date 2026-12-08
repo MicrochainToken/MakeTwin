@@ -74,8 +74,8 @@ class Guide:
         return self
 
     def finish(self):
-        if self.finished or not self.steps or not self.channels:
-            raise ValueError('Guide must have steps and at least one animated target; finish once')
+        if self.finished or not self.steps:
+            raise ValueError('Guide must have steps; finish once')
         scene = bpy.context.scene
         existing = json.loads(scene.get('c3d_guides', '[]'))
         if any(g['id'] == self.clip for g in existing):
@@ -83,6 +83,16 @@ class Guide:
         for obj in self.channels:
             if obj.animation_data and any(t.name == self.clip for t in obj.animation_data.nla_tracks):
                 raise ValueError('Guide clip already exists on a target')
+        # A caption/camera tour of a passive product needs a timeline, not invented motion.
+        # Hold an existing part at its rest location to carry the portable glTF clip duration.
+        anchor = None
+        if not self.channels:
+            anchor = next((o for o in scene.objects if o.get('c3d_part')
+                           and not o.get('c3d_joint') and not o.get('c3d_glow')), None)
+            if anchor is None:
+                raise ValueError('A static guide needs at least one registered product part')
+            rest = tuple(anchor.location)
+            anim._clip(anchor, self.clip, [(0, rest), (round(self.time * anim.fps()), rest)], 'location')
         for obj, keys in self.channels.items():
             kinds = self.eases.setdefault(obj, ['linear'] * len(keys))
             end = round(self.time * anim.fps())
@@ -97,7 +107,7 @@ class Guide:
                 obj.scale = (1e-4,)*3
         existing.append(dict(id=self.clip, clip=self.clip, title=self.title,
                              initialState=self.initial_state, steps=self.steps))
-        for obj in self.channels:
+        for obj in list(self.channels) + ([anchor] if anchor else []):
             for track in obj.animation_data.nla_tracks:
                 if track.name == self.clip:
                     track.mute = True
