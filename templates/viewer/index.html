@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f7f5">
 <title>Reusable product explorer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="guide.css?v=viewer-cleanup">
+<link rel="stylesheet" href="guide.css?v=part-picker">
 <style>
   /* Layout B: full-width 3D view, caption over the model, slim numbered step strip. */
   .download-link{font-size:11px;display:flex;align-items:center;gap:7px;color:#606962;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;white-space:nowrap;flex:none}
@@ -82,7 +82,7 @@
       <div id="viewer">
         <div id="loading"><div class="loading-ring"></div><p>Getting the model ready…</p></div>
         <div id="labels" aria-hidden="true"></div>
-        <div id="gesture-hint">Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Shift + drag to pan</div>
+        <div id="gesture-hint">Click a part to identify it <span>·</span> Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Shift + drag to pan</div>
       </div>
       <div class="step-instruction" aria-live="polite"><small id="cap-step">STEP 01</small><p id="cap-text"></p><div class="tip" id="cap-tip" hidden></div></div>
     </section>
@@ -103,7 +103,7 @@
 <script src="camera-director.js"></script>
 <script src="guide-player.js"></script>
 <script type="module">
-import {startGuide, pretty, fmt, drawTicks} from './guide-core.js?v=transparent-canvas';
+import {startGuide, pretty, fmt, drawTicks} from './guide-core.js?v=part-picker';
 import {installExplorer} from './explorer-controller.js?v=separation-grid-2';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), file = params.get('model') || 'model.glb';

@@ -40,7 +40,7 @@ Keep the generated model and its authored layout together in the output folder. 
 
 ## Visitor controls
 
-Start with the assembled whole in a readable three-quarter view. The included viewer adds **Take apart**, a staged separation slider, **Isolate**, **Transparent context**, **Section preview**, and subsystem selection with camera focus. Missing metadata falls back to individually selectable parts with automatic illustrative separation. Author metadata for the intended reveal.
+Start with the assembled whole in a readable three-quarter view. The included viewer adds **Take apart**, a staged separation slider, **Isolate**, **Transparent context**, **Section preview**, and subsystem selection with camera focus. Click a part in the model to show its name. Missing metadata falls back to individually selectable parts with automatic illustrative separation. Author metadata for the intended reveal.
 
 Inspection pauses and returns to assembled rest before applying display-only offsets. Restore all positions/materials before playing any physical clip. The approximate layout slider is independent of mechanism time; do not let it silently distort a running linkage. The browser section is an uncapped visual clipping plane, not a manufactured cut or exported solid. Baked Blender cutaways remain the portable route for a GLB animation.
 

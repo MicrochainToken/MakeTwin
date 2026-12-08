@@ -21,6 +21,7 @@ REQUIRED_VIEWER_FILES = (
     'index.html',
     'maketwin-logo.png',
     'maketwin.css',
+    'part-picker.js',
     'reference-ui.css',
     'showcase-state.js',
     'vendor-build-three.module.js',
