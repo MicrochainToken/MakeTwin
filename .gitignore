@@ -17,3 +17,4 @@ test-output/
 *.zip
 node_modules/
 browser-output/
+/inputs/

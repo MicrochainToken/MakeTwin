@@ -35,3 +35,4 @@
 
 # Retain the public packaging recipe inside the installed skill.
 !.dockerignore
+!.gitignore

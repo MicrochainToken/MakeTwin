@@ -56,6 +56,6 @@ class PublicPackageTests(unittest.TestCase):
    module.package(out)
    with zipfile.ZipFile(out) as archive:
     prefix='mechanical-explorer-test/'
-    for name in ['Dockerfile','.dockerignore','compose.yaml','docs/DOCKER.md']:
+    for name in ['Dockerfile','.dockerignore','.gitignore','compose.yaml','docs/DOCKER.md']:
      self.assertIn(prefix+name,archive.namelist())
     self.assertFalse(any('/.env' in name or '/.git/' in name for name in archive.namelist()))
