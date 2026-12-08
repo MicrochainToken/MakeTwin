@@ -43,7 +43,7 @@ jobs:
           echo 'private build-context sentinel' > .env.private
           echo 'hosted demo sentinel' > docs/livedemo/private.txt
           docker compose build tools
-          docker compose run --rm tools bash -ec '
+          docker compose run --rm tools bash -exc '
             test ! -e /opt/maketwin/inputs/private.txt
             test ! -e /opt/maketwin/.env.private
             test ! -e /opt/maketwin/docs/livedemo/private.txt

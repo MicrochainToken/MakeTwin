@@ -22,6 +22,7 @@
 !tests/
 !tests/**
 !docs/
+docs/**
 !docs/DOCKER.md
 !docs/VALIDATION.md
 **/.*
