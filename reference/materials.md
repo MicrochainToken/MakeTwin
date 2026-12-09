@@ -41,6 +41,14 @@ different materials. Explicit material names must identify one specification.
 
 ## Textures and exported appearance
 
+For finish-only edits, preserve the existing physical surface. Use material slots
+on existing faces or UV/image masks where suitable. If a finish boundary needs
+face subdivision, preserve the original evaluated surface: cutting a non-planar
+polygon can change its triangulation and shape. Check the result against the
+baseline rather than treating unchanged bounds or volume as proof of unchanged
+geometry. A topology hash can change after a valid face split; resolve that with
+a surface comparison and visual inspection before claiming a finish-only edit.
+
 Use the supplied evidence to choose texture scale and direction: wood grain follows
 construction, brushed metal follows the finish, and printed markings align with
 the surface. Do not add grain or scratches to every product as decoration. Retain

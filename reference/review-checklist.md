@@ -24,6 +24,7 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 - [ ] Metal parts look metallic, plastic does not.
 - [ ] Glazing transmission, tint and printed regions match the evidence; texture scale and grain/brush direction follow construction. Check texture loading and appearance in the exported browser viewer.
 - [ ] Clicking different material regions of one component identifies the same part; isolate, take-apart and reset preserve that identity and restore its materials.
+- [ ] Finish-only changes preserve the existing surface, including bevels; new face boundaries do not silently alter non-planar geometry.
 - [ ] No pure-black or pure-white surfaces, no mirror-perfect plastic.
 
 ## 4. Motion (per clip sheet: chronological phases and midpoints)
