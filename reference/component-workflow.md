@@ -31,7 +31,7 @@ command output so far. Cost ≈ number of steps × conversation size. A good bui
 
 Use the caller's scope and budget; default to one automatic repair round for an initial
 trial, rather than an open-ended polish loop. Preserve a usable partial checkpoint when
-stopping. Treat product evidence as new: do not consult saved evaluations, old product build scripts or a previous product storyboard. Reusable helper guides and the generic worked examples are tooling, not product-specific evidence.
+stopping. For fresh reconstructions, treat product evidence as new: do not consult saved evaluations, old product build scripts or a previous product storyboard. For user-requested revisions, inspect the supplied baseline and follow [targeted edits and revision safety](model-revisions.md). Reusable helper guides and the generic worked examples are tooling, not product-specific evidence.
 
 Work in a project folder (default `./c3d-<product>/`). Keep every step reproducible: retain `build.py` and every referenced helper or companion source. Record the skill version and its location needed to rebuild.
 
@@ -60,7 +60,7 @@ from c3d import core, shapes, materials, joints, anim
 
 Rules (each one prevents a common failure):
 
-- **One Blender object per part**, named by its part id. Use `core.part(...)` so the checks and exporter recognise it. Small details that never move separately (a vent pattern, a logo) belong to their parent part's mesh, not to new floating objects.
+- **One Blender object per physical part**, named by its part id. Multiple material slots or textures stay on that part; appearance alone is not a reason to split it. Use `core.part(...)` so the checks and exporter recognise it. Small details that never move separately (a vent pattern, a logo) belong to their parent part's mesh, not to new floating objects.
 - **Never let two surfaces share a plane.** Inset, raise or gap every detail by at least 0.3 mm (`core.EPS_GAP`). Separate parts that touch must have a real gap or a deliberate overlap listed with `core.allow_contact`. Read [reference/z-fighting-and-contacts.md](z-fighting-and-contacts.md).
 - **Round every visible edge.** Real objects have no perfectly sharp edges. Use `shapes.rounded_box`, `shapes.rounded_slab` (panels, glass, buttons, recess cutters) or a bevel of 0.5–3 mm; larger radii for moulded plastic. Hard 90° edges look fake in renders.
 - **Curved surfaces need the right method, not more boxes.** Revolve profiles (`shapes.lathe`), sweep along paths (`shapes.sweep`), loft between sections (`shapes.loft`), or model a cage and subdivide (`shapes.subdivided`). Then `core.smooth(obj)`. Read [reference/curved-surfaces.md](curved-surfaces.md).
@@ -95,7 +95,7 @@ This writes `renders/views.png` (front, back, sides, top, three-quarter) and `re
 
 ### 5. Fix and repeat
 
-Fix the most visible problem first. Re-run steps 2–4 within the agreed repair/time/usage budget (one automatic repair round by default for an initial trial). Stop at that boundary and list remaining findings in `REVIEW.md`. Do not silently buy more attempts. Keep each saved revision separate so an old export cannot appear to be the latest build.
+Fix the most visible problem first. Re-run steps 2–4 within the agreed repair/time/usage budget (one automatic repair round by default for an initial trial). Stop at that boundary and list remaining findings in `REVIEW.md`. Do not silently buy more attempts. Keep each saved revision separate so an old export cannot appear to be the latest build. Before changing a delivered model, preserve the complete baseline and identify the current revision using [model revisions](model-revisions.md).
 
 ### 6. Export a checked checkpoint
 

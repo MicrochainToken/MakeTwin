@@ -122,6 +122,13 @@ Run the checks and include remaining findings in REVIEW.md.
 
 Use any coding agent with file and shell access. MakeTwin makes no model or provider calls of its own; usage is whatever your agent bills.
 
+## Refine an existing model
+
+Describe changes to your agent in normal chat. You can click a component in the
+viewer to see its name, or supply a screenshot; a part ID is optional. Ask the
+agent to revise the current delivery using the [revision workflow](reference/model-revisions.md),
+preserve the previous version and report which output folder contains the update.
+
 ## Open and share the output
 
 In the generated output folder:

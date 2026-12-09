@@ -15,7 +15,7 @@ Materials make or break realism more than geometry does. Use `materials.get(pres
 - **Roughness is never 0.** Even polished chrome is about 0.05. Most plastics are 0.3–0.6, rubber 0.8–0.9.
 - **Shiny white plastic needs clear coat** (`plastic_glossy` has `coat=0.3`).
 - **Alpha is the default portable approximation for transparent parts.** It avoids requiring transmission extensions, but sorting, highlights and apparent darkness vary between Blender and viewers. Leave an actual cavity/backing behind it. For optical refraction, use a supported transmission workflow and verify the destination viewer; do not promise identical rendering everywhere.
-- **Two materials on one part are fine** when the real part has two finishes, for example a painted body with a lighter cavity. Assign by `polygon.material_index`.
+- **One part can have multiple materials and textures.** Painted regions, printed markings and surface finishes do not establish component boundaries. Assign material slots by `polygon.material_index` on the same registered object; use UV/image textures for surface detail where appropriate. Register with `core.part(..., material=...)` before adding extra slots, because its material argument clears existing slots. Separate physical parts can share a material without sharing an ID.
 - **Indicators and screens:** model the lens with `led_lens` or `display_off`, and add `anim.glow_part` for the lit state rather than making the lens emissive all the time.
 
 ## Colour checklist against the photos
@@ -38,3 +38,24 @@ interior easier to see. Record uncertainty instead of claiming exact colour.
 
 The material cache includes overrides, so different alpha/roughness values produce
 different materials. Explicit material names must identify one specification.
+
+## Textures and exported appearance
+
+Use the supplied evidence to choose texture scale and direction: wood grain follows
+construction, brushed metal follows the finish, and printed markings align with
+the surface. Do not add grain or scratches to every product as decoration. Retain
+source images and UVs needed to rebuild, with their provenance and any distribution
+restrictions. Use assets whose license permits the intended use and distribution.
+
+Blender procedural node networks do not all translate to glTF. Bake unsupported
+surface detail to suitable image textures when needed, then check the actual GLB
+in the supplied viewer. Verify texture loading, scale, orientation, glass tint and
+visibility through real openings, plus metal reflections under the viewer's lighting.
+Inspect assembled, isolated and restored poses: transparent-context controls should
+not leave the original materials altered after reset. If browser inspection is
+unavailable, record it as unverified rather than inferring success from a Blender
+render. Keep any required external texture files with the portable output.
+
+Click differently finished regions of a multi-material part and confirm they show
+the same part label/identity. If export creates multiple render meshes, their
+selection and take-apart behavior must still represent the one physical component.

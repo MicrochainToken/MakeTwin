@@ -8,6 +8,11 @@ All notable changes are documented here. This project follows [Semantic Versioni
 - Docker setup with pinned Blender, Python, Pillow, Poppler and Node.js, mounted inputs/outputs, and a local viewer service.
 - Container regression, export and browser checks in CI.
 
+### Changed
+- Define normal-chat component revisions with recoverable delivery snapshots, stable IDs and explicit split/merge mappings.
+- Clarify that material and texture regions can belong to one physical component.
+- Review exported textures, component selection and material restoration in the browser.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

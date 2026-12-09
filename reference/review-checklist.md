@@ -13,7 +13,7 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 - [ ] Variant-specific or optional accessories are included only for the chosen configuration.
 
 ## 2. Parts and construction
-- [ ] Every separate real part is a separate object, and the seams between them are visible as thin gaps.
+- [ ] Every separate real part is a separate object, and the seams between them are visible as thin gaps. Finish/texture boundaries do not invent extra components; shared materials do not merge real parts.
 - [ ] Edges are rounded like the real product (no knife-sharp 90° edges).
 - [ ] Curved surfaces look smooth at the closest view: no facets on round knobs, handles or bodies.
 - [ ] No flicker or stripes where two surfaces meet (`zfight` is clean).
@@ -22,7 +22,8 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 ## 3. Materials
 - [ ] Each part's colour and gloss matches the photo (see `materials.md`).
 - [ ] Metal parts look metallic, plastic does not.
-- [ ] Glazing transmission, tint and printed regions match the evidence; visible wood grain follows the surface. Check the exported browser materials too.
+- [ ] Glazing transmission, tint and printed regions match the evidence; texture scale and grain/brush direction follow construction. Check texture loading and appearance in the exported browser viewer.
+- [ ] Clicking different material regions of one component identifies the same part; isolate, take-apart and reset preserve that identity and restore its materials.
 - [ ] No pure-black or pure-white surfaces, no mirror-perfect plastic.
 
 ## 4. Motion (per clip sheet: chronological phases and midpoints)
@@ -38,7 +39,7 @@ Use it after every render pass (`renders/views.png` and `renders/clip-*.png`), c
 ## 5. Delivery
 - [ ] `check_model.py`: 0 errors; every warning fixed or explained in `PLAN.md`.
 - [ ] GLB opens in `templates/viewer/index.html` and every clip plays and reverses.
-- [ ] Assumptions and known limitations are listed for the user.
+- [ ] Assumptions and known limitations are listed for the user. For a revision, preserve the baseline, identify the current delivery and record changed IDs and any ID mapping in `REVIEW.md`.
 - [ ] Optional parts are registered and included, or genuinely omitted from the export; zero scale is not an omission.
 
 ## Common problems and fixes
