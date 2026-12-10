@@ -224,6 +224,16 @@ Retain the bundled [Three.js license](templates/viewer/THREE-LICENSE.txt), the e
 | `docs/DEMO-ASSETS.md` | Shared demo maintenance and asset-storage policy. |
 | `assets/` | Logo and README images. |
 
+## Release highlights
+
+| Version | Highlights |
+| --- | --- |
+| **1.0.0** | Initial workflow for mechanical products, named Blender/glTF parts and an interactive viewer. |
+| **1.1.0** | Broader product modeling, stationary-product tours and click-to-name component identification. |
+| **1.2.0** | Optional Docker setup and targeted component revisions with recoverable snapshots. |
+
+See [CHANGELOG.md](CHANGELOG.md) for detailed changes and unreleased improvements.
+
 ## Versioning and changes
 
 Releases follow [Semantic Versioning](https://semver.org); the current version is in [`VERSION`](VERSION) and changes are listed in the [changelog](CHANGELOG.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to propose changes.
