@@ -4,6 +4,8 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
 ### Added
 - Click-to-outline component inspection with a name-first card and secondary model dimensions rounded to one decimal place.
 - MIT license for project source code and documentation, with third-party notices retained.

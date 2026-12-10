@@ -1,6 +1,6 @@
 # Install and delivery migration
 
-These changes are unreleased. Existing releases and installed skills are unchanged.
+These changes ship in v1.3.0. Earlier releases and existing installed skills remain available.
 
 ## Skill name
 

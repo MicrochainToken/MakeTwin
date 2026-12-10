@@ -4,11 +4,11 @@
 
 **Your digital product explorer.**
 
-[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Blender](https://img.shields.io/badge/tested_Blender-4.2.23_%7C_5.2.2-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
+[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.3.0-green.svg)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Blender](https://img.shields.io/badge/tested_Blender-4.2.23_%7C_5.2.2-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
 
 </div>
 
-MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. Model appliances, furniture and other products, then refine individual components in normal chat. **Version 1.2.0 adds optional Docker setup and a revision workflow with recoverable snapshots.**
+MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. Model appliances, furniture and other products, then refine individual components in normal chat. **Version 1.3.0 adds component outlines, a clearer viewer and simpler setup.**
 
 <h2 align="center">
   <a href="https://microchaintoken.github.io/MakeTwin/livedemo/">Try the live demo</a>
@@ -200,7 +200,7 @@ Choose a new output directory/file:
 
 ```sh
 bash tests/run_tests.sh ./test-output
-python3 scripts/package_showcase.py --out ./maketwin-1.2.0.zip
+python3 scripts/package_showcase.py --out ./maketwin-1.3.0.zip
 ```
 
 These commands make no model calls. The suite includes Blender fixtures, export guards, metadata checks, and viewer tests. The ZIP uses the `maketwin/` root (`--legacy-id` retains the previous install name) and includes VERSION, documentation, examples, tests, the portable viewer and its bundled preview. It excludes local inputs, outputs, caches and Git history.
@@ -231,6 +231,7 @@ Retain the bundled [Three.js license](templates/viewer/THREE-LICENSE.txt), the e
 | **1.0.0** | Initial workflow for mechanical products, named Blender/glTF parts and an interactive viewer. |
 | **1.1.0** | Broader product modeling, stationary-product tours and click-to-name component identification. |
 | **1.2.0** | Optional Docker setup and targeted component revisions with recoverable snapshots. |
+| **1.3.0** | Component outlines, responsive viewer layouts, simpler setup and MIT licensing. |
 
 See [CHANGELOG.md](CHANGELOG.md) for detailed changes and unreleased improvements.
 

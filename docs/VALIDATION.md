@@ -1,12 +1,12 @@
 # Validation status
 
-## Unreleased usability changes
+## v1.3.0 validation
 
 Local validation on 2026-12-10 covers Blender 4.2.23 LTS and 5.2.2 LTS,
 Python 3.11.2 with Pillow 13.0.0, Node.js 22.23.5 and native Chromium with
 Playwright 1.65.1. Both Blender binaries ran through the x86-64 compatibility
 runtime on ARM Linux. The pinned versions are also in the integration CI matrix;
-the changed workflows have not run on GitHub yet.
+both matrix jobs passed in [PR #5 integration CI](https://github.com/MicrochainToken/MakeTwin/actions/runs/48502021572) on candidate `3182d36`.
 
 The full regression suite passed on both Blender versions, including geometry,
 motion, normal/fast export, camera/render, Python and five Node suites. The
@@ -30,12 +30,13 @@ reports. See [migration notes](MIGRATION.md).
 
 These checks do not validate product fidelity, native macOS/Windows execution or
 all Blender versions above 4.2. Docker configuration was updated for the renamed
-archive and organized output. A Docker executable is unavailable in this local
-environment, so a fresh container build remains for CI; previous release Docker
-results below are historical evidence. The user also reported a successful
-Docker Desktop build, full regression suite and smoke export on Apple Silicon
-before the final outline integration; that does not validate the final container. Project source and documentation now use
-the MIT license; third-party notices are retained.
+archive and organized output. [PR #5 Docker CI](https://github.com/MicrochainToken/MakeTwin/actions/runs/48502021571)
+passed on candidate `3182d36`, including a fresh build from the public ZIP,
+regressions, persistent exports and browser selection. Docker is unavailable in
+the local preparation environment. A user-reported Apple Silicon Docker Desktop
+test predates the final outline integration; final native host behavior remains
+unverified. Project source and documentation use the MIT license; third-party
+notices are retained.
 
 ## v1.2.0 validation
 
