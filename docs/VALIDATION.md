@@ -50,13 +50,13 @@ not guaranteed reconstruction accuracy or collision-free geometry.
 
 ### Docker validation and limits
 
-The Docker implementation at `3c3943c` passed its dedicated Linux amd64 CI,
-native Blender/browser integration and standard CI before combination with the
-revision instructions. Container checks built from the public ZIP, verified
+The combined Docker and revision candidate at `20ef1da` passed
+[Docker integration](https://github.com/MicrochainToken/MakeTwin/actions/runs/48459623359),
+[native Blender/browser integration](https://github.com/MicrochainToken/MakeTwin/actions/runs/48459623328)
+and [standard CI](https://github.com/MicrochainToken/MakeTwin/actions/runs/48459623395)
+on 2026-12-10. Container checks built from the public ZIP, verified
 input/context isolation and output ownership, ran Blender/Python/Node fixtures,
 exported the synthetic example, and exercised the container-served viewer.
-The combined release candidate requires fresh CI after push; historical Docker
-results are not represented as a new run of that candidate.
 
 Docker is unavailable in the release-preparation workspace. Apple Silicon
 Docker emulation and Windows/WSL2 host integration remain unverified. No image
