@@ -4,11 +4,11 @@
 
 **Your digital product explorer.**
 
-[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](CHANGELOG.md) [![Blender](https://img.shields.io/badge/Blender-4.2%2B-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
+[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](CHANGELOG.md) [![Blender](https://img.shields.io/badge/Blender-4.2%2B-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
 
 </div>
 
-MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. **Version 1.1.0 extends the workflow to appliances, furniture and other products**, with exterior-first evidence review and product-specific function or assembly explanations. General product fidelity is not yet validated; see [validation status](docs/VALIDATION.md).
+MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. Model appliances, furniture and other products, then refine individual components in normal chat. **Version 1.2.0 adds optional Docker setup and a revision workflow with recoverable snapshots.** General product fidelity is not yet validated; see [validation status](docs/VALIDATION.md).
 
 <h2 align="center">
   <a href="https://microchaintoken.github.io/MakeTwin/livedemo/">Try the live demo</a>
@@ -25,6 +25,11 @@ MakeTwin turns product photos and manuals into explorable digital twins, built w
 The skill's install ID is `mechanical-explorer-test`, kept for compatibility. Models can contain labeled approximations; review the delivered findings before treating a model as accurate.
 
 ## Setup
+
+**Optional Docker setup:** Follow the [Docker guide](docs/DOCKER.md) to run the tools and
+bundled example without installing Blender, Python or Poppler on your computer.
+Your coding agent runs on the host with its existing model access. The native
+setup remains available below.
 
 | Tool | When you need it |
 | --- | --- |
@@ -117,6 +122,13 @@ Run the checks and include remaining findings in REVIEW.md.
 
 Use any coding agent with file and shell access. MakeTwin makes no model or provider calls of its own; usage is whatever your agent bills.
 
+## Refine an existing model
+
+Describe changes to your agent in normal chat. You can click a component in the
+viewer to see its name, or supply a screenshot; a part ID is optional. Ask the
+agent to revise the current delivery using the [revision workflow](reference/model-revisions.md),
+preserve the previous version and report which output folder contains the update.
+
 ## Open and share the output
 
 In the generated output folder:
@@ -174,7 +186,7 @@ Choose a new output directory/file:
 
 ```sh
 bash tests/run_tests.sh ./test-output
-python3 scripts/package_showcase.py --out ./maketwin-1.1.0.zip
+python3 scripts/package_showcase.py --out ./maketwin-1.2.0.zip
 ```
 
 These commands make no model calls. The suite includes Blender fixtures, export guards, metadata checks, and viewer tests. The ZIP uses the stable `mechanical-explorer-test/` root and includes VERSION, documentation, examples, tests, the portable viewer and its bundled preview. It excludes local inputs, outputs, caches and Git history.

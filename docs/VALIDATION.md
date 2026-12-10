@@ -1,5 +1,68 @@
 # Validation status
 
+## v1.2.0 validation
+
+This release adds optional Docker tooling and instructions for targeted component
+edits, recoverable delivery snapshots and stable component identity across
+multiple materials or textures. Revision history is maintained by the coding
+agent following the instructions; there is no automatic history service or
+viewer feedback backend. The native setup remains supported.
+
+### Combined candidate checks
+
+Local checks on 2026-12-10 passed a clean Python requirements install,
+`doctor.py --agent --smoke`, skill frontmatter validation and the complete
+`bash tests/run_tests.sh` suite: Blender geometry/motion, Boolean, collision-cache,
+normal/fast-export and camera/render fixtures, 55 Python tests with no skips,
+and all five Node suites. Chromium loaded the example's model, manifest and
+authored layout without console/page errors or failed requests. Desktop/mobile
+inspection, reset/replay, part picking, static models and caption/camera-only
+normal/fast exports passed the browser fixtures.
+
+The environment used Python 3.11.2, Pillow 13.0.0, Node.js 22.23.5,
+Blender 4.2.23 LTS through the x86-64 compatibility runtime on ARM Linux,
+and native Chromium 156 with Playwright 1.65.1. This is local native-tool
+validation of the combined source, not a fresh Docker build or a host-platform
+support matrix.
+
+### Revision workflow trials
+
+Synthetic mini-oven tests on 2026-12-09 exercised a finish-only edit, a handle
+shape edit, a two-material component, a UV-textured component and rollback to
+the original delivery. The five saved deliveries passed geometry and delivery
+checks. Normal and fast GLB exports retained component identity; eight browser
+cases passed without console/page errors or failed requests. The UV-textured
+variant retained the original mesh triangles exactly. An earlier surface-distance
+comparison also reported a residual for an unchanged self-control, so that
+metric was rejected and is not acceptance evidence. These trials do not validate
+every possible split/merge migration or shader workflow.
+
+A real robot reconstruction from four 480 × 360 photos and a manual produced
+76 parts and two clips. A subsequent front-bezel roughness edit preserved the
+GLB geometry, textures, animation payload and component metadata; the material
+isolation audit passed. Rollback restored all 87 baseline delivery files, with
+their hashes independently rechecked after fetching. The model remains **partial**:
+10 rest overlaps and 22 faceting warnings remain. Interactive browser review of
+that product was not performed during generation. The run had two interrupted
+agent attempts and a recovered monitoring failure; it is not an uninterrupted
+reliability benchmark. These results support the bounded revision workflow,
+not guaranteed reconstruction accuracy or collision-free geometry.
+
+### Docker validation and limits
+
+The combined Docker and revision candidate at `20ef1da` passed
+[Docker integration](https://github.com/MicrochainToken/MakeTwin/actions/runs/48459623359),
+[native Blender/browser integration](https://github.com/MicrochainToken/MakeTwin/actions/runs/48459623328)
+and [standard CI](https://github.com/MicrochainToken/MakeTwin/actions/runs/48459623395)
+on 2026-12-10. Container checks built from the public ZIP, verified
+input/context isolation and output ownership, ran Blender/Python/Node fixtures,
+exported the synthetic example, and exercised the container-served viewer.
+
+Docker is unavailable in the release-preparation workspace. Apple Silicon
+Docker emulation and Windows/WSL2 host integration remain unverified. No image
+is published to a registry. The image supplies tools, not an agent or model
+access, and the native installation remains available.
+
 ## v1.1.0 validation
 
 Release checks on 2026-12-08 use Python 3.11.2, Pillow 13.0.0, Node.js

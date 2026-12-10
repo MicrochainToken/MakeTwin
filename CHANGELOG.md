@@ -2,6 +2,17 @@
 
 All notable changes are documented here. This project follows [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- Optional Docker setup with checksum-pinned Blender plus Python, Pillow, Poppler and Node.js, mounted inputs/outputs, and a local viewer service.
+- Container regression, export and browser checks in CI.
+
+### Changed
+- Define normal-chat component revisions with recoverable delivery snapshots, stable IDs and explicit split/merge mappings.
+- Clarify that material and texture regions can belong to one physical component.
+- Review exported textures, component selection and material restoration in the browser; preserve existing surface geometry during finish-only revisions.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

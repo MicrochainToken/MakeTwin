@@ -48,3 +48,14 @@ class PublicPackageTests(unittest.TestCase):
     manifest=json.loads(z.read(prefix+'PACKAGE-MANIFEST.json'))
     self.assertEqual(manifest['version'],'1.0.1')
     for name in manifest['files']:self.assertIn(prefix+name,z.namelist())
+
+ def test_docker_setup_is_available_in_public_zip(self):
+  import zipfile
+  with tempfile.TemporaryDirectory() as folder:
+   out=Path(folder)/'skill.zip'
+   module.package(out)
+   with zipfile.ZipFile(out) as archive:
+    prefix='mechanical-explorer-test/'
+    for name in ['Dockerfile','.dockerignore','.gitignore','compose.yaml','docs/DOCKER.md']:
+     self.assertIn(prefix+name,archive.namelist())
+    self.assertFalse(any('/.env' in name or '/.git/' in name for name in archive.namelist()))
