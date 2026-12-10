@@ -1,5 +1,5 @@
 ---
-name: mechanical-explorer-test
+name: maketwin
 description: Create detailed reusable Blender/glTF product models with separate named parts, function and relationship metadata, and a compelling take-apart viewer demo. Use product images and manuals, with explicit evidence labels for inferred internals. The reusable model and metadata are the main deliverables.
 ---
 
@@ -9,7 +9,7 @@ Build an impressive, recognizable product whose separate named parts can be reus
 
 ## Execution route
 
-For normal interactive use, author the model in the user’s chosen output folder and perform finishing in the current agent session: build and save model.blend, check that saved revision, export model.glb, author/validate the matching metadata, inspect review renders, and verify delivery. The exporter copies the portable viewer assets. Keep product inputs and output separate from reusable skill files, normally outside the Skill checkout.
+For normal interactive use, author the model in the user’s chosen output folder and perform finishing in the current agent session: build and save model.blend, check that saved revision, export model.glb, author/validate the matching metadata, inspect review renders, and verify delivery. For new deliveries use `export_glb.py --layout organized`: it installs portable browser assets in `viewer/` and a root entry point. Keep reports/logs in `checks/`, review frames in `renders/`, and primary model, metadata, source and REVIEW.md at the top level. Existing flat deliveries remain supported; see [migration](docs/MIGRATION.md). Keep product inputs and output separate from reusable skill files, normally outside the Skill checkout.
 
 Docker is an optional tool environment, not a different modeling workflow. When the user chooses it, follow [Docker setup and paths](docs/DOCKER.md): the host agent edits files and runs tools through Compose, with read-only inputs and writable output mounted separately from `/opt/maketwin`. The documented host `inputs/` and `output/` folders are excluded from Git and packaging. Native tool setup remains supported; do not require Docker for an existing working environment.
 
@@ -40,11 +40,11 @@ For a fully passive product, `anim.guide()` steps may omit `targets`: captions a
 
 Author `explorer.json` using [the take-apart contract](reference/take-apart.md). Keep physical assembly parenting for motion, but in all-component explosion mode assign each modeled part its own display group so components inside assemblies separate too. Offset the outside before the inside; show a deliberate intermediate arrangement, not one simultaneous outward burst. Preserve understandable spatial relationships. Distinguish an explanatory exploded layout from a tested extraction path. Check both the physical guide clips and important reveal poses; a viewer effect is not evidence of collision-free service motion.
 
-Keep the generated model and its authored layout together in the output folder. The portable viewer pairs `model.glb` with `explorer.json`. If a custom viewer URL selects `name.glb`, put its authored layout beside it as `name.explorer.json`. The template directory includes an engine demo for preview only. Serve the generated output folder to review your model. The viewer can separate loaded parts automatically if layout metadata is unavailable or invalid. Use the authored layout and validate its IDs for the final delivery.
+Keep the generated model and its authored layout together in the output folder. The portable viewer pairs `model.glb` with `explorer.json`. If a custom viewer URL selects `name.glb`, put its authored layout beside it as `name.explorer.json`. The template directory includes an engine demo for preview only. Run `python3 scripts/view.py /path/to/output` from the skill folder to review the generated output on localhost. The viewer can separate loaded parts automatically if layout metadata is unavailable or invalid. Use the authored layout and validate its IDs for the final delivery.
 
 ## Visitor controls
 
-Start with the assembled whole in a readable three-quarter view. The included viewer adds **Take apart**, a staged separation slider, **Isolate**, **Transparent context**, **Section preview**, and subsystem selection with camera focus. Click a part in the model to show its name. Missing metadata falls back to individually selectable parts with automatic illustrative separation. Author metadata for the intended reveal.
+Set a readable `product_name` in `core.reset_scene()` so the exported viewer and browser tab identify the product. Start with the assembled whole in a readable three-quarter view. The included viewer adds **Take apart**, a staged separation slider, **Isolate**, **Transparent context**, **Section preview**, and subsystem selection with camera focus. Click a part in the model to outline its outer shape and show its name. The secondary Model size values come from generated geometry, not verified measurements; use the name in normal chat when requesting a revision. Missing metadata falls back to individually selectable parts with automatic illustrative separation. Author metadata for the intended reveal.
 
 Inspection pauses and returns to assembled rest before applying display-only offsets. Restore all positions/materials before playing any physical clip. The approximate layout slider is independent of mechanism time; do not let it silently distort a running linkage. The browser section is an uncapped visual clipping plane, not a manufactured cut or exported solid. Baked Blender cutaways remain the portable route for a GLB animation.
 

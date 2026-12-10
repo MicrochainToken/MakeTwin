@@ -1,5 +1,10 @@
 # Project provenance and dependencies
 
+MakeTwin's source code and documentation are licensed under the [MIT License](LICENSE).
+Third-party software and externally supplied media retain their respective
+licenses and ownership; the project license does not grant rights to manufacturer
+photos, manuals or trademarks.
+
 MakeTwin builds on component-level Blender helpers and a mechanical showcase
 viewer developed by the project authors. The reusable skill contains source,
 references, tests and synthetic examples. User-supplied product photos, PDF

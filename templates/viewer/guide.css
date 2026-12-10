@@ -43,3 +43,18 @@
 }
 
 .selected-part--below span { top: 12px; bottom: auto; }
+
+/* A silhouette identifies the selected physical component without a bounding box. */
+.part-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:hidden}
+.part-outline path{fill:none;stroke:#79b4e0;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.has-part-selection .selected-part{display:none!important}
+.part-selection{position:absolute;left:0;top:90px;z-index:6;width:280px;min-width:0;max-width:calc(100% - 24px);padding:14px 16px;background:#aaa;color:#061322;border:1px solid #a7b9ca;border-top:3px solid #3d7fc1;border-radius:12px;box-shadow:0 8px 32px #0003}
+.part-selection-name{margin:0 34px 8px 0;font-size:20px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;user-select:text}
+.part-size-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
+.part-size-label{margin:0;color:#26313a;font-size:11px;line-height:1.5}
+.part-size-label span{cursor:help;display:inline-grid;place-items:center;width:16px;height:16px;margin-left:3px;border:1px solid #506273;border-radius:50%;font-size:10px}
+.part-dimensions{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;max-width:100%;color:#26313a;font-size:13px;font-weight:400;line-height:1.5;letter-spacing:0;font-variant-numeric:tabular-nums}
+.part-size-value{white-space:nowrap;overflow-wrap:normal}.part-size-separator{font-weight:400;color:#26313a}
+.part-selection-close{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#061322;font-size:24px}
+.part-selection-close:hover{background:#c8e8f2}
+@media(max-width:700px){.part-selection{width:260px;top:70px;padding:14px}.part-selection-name{font-size:19px}}

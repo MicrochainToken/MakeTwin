@@ -404,6 +404,8 @@ def stage(name, fn):
     return result
 
 def main():
+    if REPORT:
+        Path(REPORT).parent.mkdir(parents=True, exist_ok=True)
     scene.frame_set(0)
     for error in validate_guides(json.loads(scene.get("c3d_guides", "[]")),
                                  {n: (e-s) / anim.fps() for n,(s,e) in clips().items()},

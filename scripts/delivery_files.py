@@ -22,6 +22,7 @@ REQUIRED_VIEWER_FILES = (
     'maketwin-logo.png',
     'maketwin.css',
     'part-picker.js',
+    'part-selection.js',
     'reference-ui.css',
     'showcase-state.js',
     'vendor-build-three.module.js',
@@ -52,4 +53,48 @@ def copy_asset(source, target):
         tmp.replace(target)
     finally:
         tmp.unlink(missing_ok=True)
+    return target
+
+
+def report_path(project, name="checks.json"):
+    """Prefer organized reports, while accepting legacy flat deliveries."""
+    project = Path(project)
+    organized = project / "checks" / name
+    return organized if organized.is_file() else project / name
+
+
+def viewer_path(project):
+    project = Path(project)
+    return project / "viewer" if (project / "viewer/index.html").is_file() else project
+
+
+def organize_delivery(project, model="model.glb"):
+    """Install an organized viewer without moving product data or arbitrary files.
+
+    Legacy exports remain supported. This helper owns only known viewer assets;
+    it never guesses which companion source files belong to a build.
+    """
+    import json
+    project = Path(project)
+    target = project / "viewer"
+    for asset in viewer_assets():
+        source = project / asset.name if asset.name == 'camera-views.json' and (project / asset.name).is_file() else asset
+        copy_asset(source, target / asset.name)
+    page = target / "index.html"
+    page.write_text(page.read_text().replace("params.get('model') || 'model.glb'",
+                    "params.get('model') || " + json.dumps("../" + model)))
+    # A root entry point preserves bookmarked delivery URLs and query options.
+    entry = project / "index.html"
+    entry.write_text('<!doctype html><html lang="en"><meta charset="utf-8">'
+                     '<title>MakeTwin explorer</title><script>'
+                     'const target=new URL("viewer/",location.href);target.search=location.search;'
+                     'for(const key of ["model","metadata"]){const value=target.searchParams.get(key);'
+                     'if(value)target.searchParams.set(key,new URL(value,location.href).href);}'
+                     'location.replace(target.href + location.hash);'
+                     '</script><a href="viewer/">Open product explorer</a></html>\n')
+    # Remove only exact copies installed by a prior flat export, never custom files.
+    for asset in viewer_assets():
+        old = project / asset.name
+        if asset.name != "index.html" and old.is_file() and not old.is_symlink() and old.read_bytes() == asset.read_bytes():
+            old.unlink()
     return target

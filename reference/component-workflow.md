@@ -80,7 +80,7 @@ Build only: `scripts/blender.sh -b --python build.py -- --out model.blend`
 ### 3. Check (scripts, not opinion)
 
 ```
-scripts/blender.sh -b model.blend --python scripts/check_model.py -- --report checks.json
+scripts/blender.sh -b model.blend --python scripts/check_model.py -- --report checks/checks.json
 ```
 
 It reports: sampled same-plane faces (z-fighting), crossing surfaces, sampled collisions during every animation clip including `explode`, open or inside-out meshes, faceted curved surfaces, pivots far from their part, and suspicious material values. Motion samples include uniform intervals, authored keys and phase midpoints. It cannot certify continuous clearance or detect every contained/partial overlap. **Fix every `error` within the permitted repair budget.** Fix `warning`s unless `PLAN.md` explains why it is intended. A contact declaration is evidence of an intended fit, never a substitute for a missing cavity or a collision repair.
@@ -100,7 +100,7 @@ Fix the most visible problem first. Re-run steps 2–4 within the agreed repair/
 ### 6. Export a checked checkpoint
 
 ```
-scripts/blender.sh -b model.blend --python scripts/export_glb.py -- --out model.glb
+scripts/blender.sh -b model.blend --python scripts/export_glb.py -- --out model.glb --layout organized
 ```
 
 This writes `model.glb` (parts as named nodes, one animation clip per motion) and `model.manifest.json` (parts, materials, clips, check summary and source-file hash). Export requires a matching, zero-error check report. Use `--partial` only to save an explicitly unfinished checkpoint; its manifest records the limitations. After final renders/export, run `python3 SKILL_DIR/scripts/verify_delivery.py PROJECT_DIR --report PROJECT_DIR/delivery-report.json`. A technical pass is not human acceptance or proof of visual fidelity. The exporter copies the complete portable viewer, including its libraries and licenses. Serve that output folder with `python3 -m http.server --bind 127.0.0.1`; do not copy only the HTML or one JavaScript file.
@@ -117,7 +117,7 @@ Spend the modeling budget on geometry and motion first. Directed cameras are pre
 4. Fingerprint again (`--out fingerprint-after.json`) and compare: `python3 scripts/model_fingerprint.py --compare fingerprint-before.json fingerprint-after.json`. If the model changed, the camera pass is invalid: restore the complete pre-camera delivery (`build.py`, model, GLB, manifest, checks, renders, REVIEW.md), not just `build.py`. Keep a copy of the complete delivery before starting the camera pass so it can be restored.
 5. Export (as in step 6), then rerun `verify_delivery.py`, `validate_parts.py` and `audit_explosion.py --minimum 1` against the final saved/exported revision. Add a short "Camera pass" section to `REVIEW.md`: shots changed, remaining occlusions, unverified browser behaviour. Only then deliver the completed asset set.
 
-Deliver the generated GLB, its manifest, and the portable viewer files copied by `export_glb.py`. The page is a step-by-step guide: numbered steps, the instruction as a caption over the model, part labels for the parts each step's camera names, playback with step ticks, and a GLB download button. Add `?embed=1` to embed it in another page.
+Deliver the generated GLB, its manifest, and the portable viewer files copied by `export_glb.py`. The page is a step-by-step guide: numbered steps, the instruction as a caption below the model, part labels for the parts each step's camera names, playback with step ticks, and a GLB download button. Add `?embed=1` to embed it in another page.
 
 ## Hard rules
 

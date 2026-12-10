@@ -2,6 +2,21 @@
 
 All notable changes are documented here. This project follows [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+## [1.3.0] - 2026-12-10
+
+### Added
+- Click-to-outline component inspection with a name-first card and secondary model dimensions rounded to one decimal place.
+- MIT license for project source code and documentation, with third-party notices retained.
+
+### Changed
+- Use the public `maketwin` install name, with an explicit legacy archive option.
+- Improve responsive viewer layout, product titles, and readable touch controls.
+- Add concise setup diagnostics, organized example output and a local viewing command.
+- Share hosted demo runtime assets and remove redundant demo exports.
+- Add Blender 5.2.2 integration coverage alongside 4.2 LTS.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

@@ -18,7 +18,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guide_schema import validate_guides, validate_clip_cameras, CAMERA_ANGLES
 from c3d import core  # noqa: E402
-from delivery_files import copy_asset, viewer_assets
+from delivery_files import copy_asset, viewer_assets, report_path, organize_delivery
 from artifact_revision import revision, check_report_issues, write_json  # noqa: E402
 
 A = core.args()
@@ -43,7 +43,9 @@ def clips():
 
 def main():
     source = revision(bpy.data.filepath)
-    checks_path = CHECKS or os.path.join(os.path.dirname(OUT), "checks.json")
+    checks_path = CHECKS or str(report_path(Path(OUT).parent))
+    if A.get("layout", "flat") not in {"flat", "organized"}:
+        raise ValueError("--layout must be flat or organized")
     report = None
     issues = ["No check report exists; run check_model.py for this revision."]
     if os.path.exists(checks_path):
@@ -84,6 +86,7 @@ def main():
     lo, hi = core.product_bbox()
     manifest = {
         "model": os.path.basename(OUT),
+        **({"title": scene["c3d_product_name"]} if scene.get("c3d_product_name") else {}),
         "units": "metres", "up": "+Y (glTF)", "front": "+Z (glTF) = -Y (Blender)",
         "size_m": [round(v, 4) for v in (hi - lo)],
         "boundsScope": "All registered non-glow parts, including loose accessories; not necessarily nominal assembled-product dimensions.",
@@ -139,8 +142,11 @@ def main():
         manifest["checks"] = report["summary"]
     mpath = os.path.splitext(OUT)[0] + ".manifest.json"
     write_json(mpath, manifest)
-    for asset in viewer_assets():
-        copy_asset(asset, Path(OUT).parent / asset.name)
+    if A.get("layout", "flat") == "organized":
+        organize_delivery(Path(OUT).parent, Path(OUT).name)
+    else:
+        for asset in viewer_assets():
+            copy_asset(asset, Path(OUT).parent / asset.name)
     size = os.path.getsize(OUT) / 1e6
     print(f"[c3d] wrote {OUT} ({size:.2f} MB, {len(parts)} parts, clips: {', '.join(sorted(clip_ranges))})")
     print(f"[c3d] wrote {mpath}")

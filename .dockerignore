@@ -4,6 +4,7 @@
 !compose.yaml
 !requirements.txt
 !VERSION
+!LICENSE
 !SKILL.md
 !README.md
 !CHANGELOG.md
@@ -25,6 +26,8 @@
 docs/**
 !docs/DOCKER.md
 !docs/VALIDATION.md
+!docs/MIGRATION.md
+!docs/DEMO-ASSETS.md
 **/.*
 **/__pycache__/**
 **/node_modules/**

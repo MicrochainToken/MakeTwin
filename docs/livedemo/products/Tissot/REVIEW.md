@@ -10,4 +10,4 @@ Run Cycle advances the train and hands at 60× watch time. The exported small-se
 
 ## Deliverable checks
 
-The parts and take-apart audits cover all 123 exported IDs. The current Blender overview and clip sheets are in `renders/`. Screenshots in `renders/browser/` document the first iteration.
+The parts and take-apart audits cover all 123 exported IDs. The original review used Blender overview/clip sheets and browser screenshots. Those render caches are not bundled with the hosted demo; this document retains the findings from that review.

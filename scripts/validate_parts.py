@@ -70,6 +70,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args()
     report = validate(json.loads(a.manifest.read_text()), json.loads(a.parts.read_text()))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report))
     return 0 if report['passed'] else 1

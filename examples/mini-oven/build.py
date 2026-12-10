@@ -17,7 +17,7 @@ OUT = os.path.abspath(A.get("out", "mini-oven.blend"))
 
 W, D, H = 0.48, 0.36, 0.28          # overall size (PLAN.md: from a typical 20 L microwave)
 FOOT = 0.010                        # rubber foot height
-core.reset_scene(product_size=(W, D, H))
+core.reset_scene(product_size=(W, D, H), product_name="Illustrative mini oven")
 G = core.gap()                      # flicker-free gap for this product size (~0.4 mm)
 
 # ---- materials (colours would come from the photos)

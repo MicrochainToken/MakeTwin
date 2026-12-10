@@ -8,15 +8,27 @@ on:
       - 'examples/**'
       - 'templates/viewer/**'
       - 'tests/**'
+      - 'docs/livedemo/**'
       - '.github/workflows/integration.yml'
 
 jobs:
   integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '4.2.23'
+            series: '4.2'
+            sha256: 'bea0eb3146be13eae6225409a117b215184f41b7f79e799f97cb3abb8f6dc404'
+          - version: '5.2.2'
+            series: '5.2'
+            sha256: '84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168'
     env:
-      BLENDER_VERSION: '4.2.23'
-      BLENDER_SHA256: 'bea0eb3146be13eae6225409a117b215184f41b7f79e799f97cb3abb8f6dc404'
+      BLENDER_VERSION: ${{ matrix.version }}
+      BLENDER_SERIES: ${{ matrix.series }}
+      BLENDER_SHA256: ${{ matrix.sha256 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,7 +54,7 @@ jobs:
             https://ftp.halifax.rwth-aachen.de/blender/release; do
             if curl --fail --location --retry 2 --connect-timeout 20 --max-time 300 \
               --user-agent 'Mozilla/5.0' --output "$blender_archive" \
-              "${blender_origin}/Blender4.2/${blender_archive}" \
+              "${blender_origin}/Blender${BLENDER_SERIES}/${blender_archive}" \
               && printf '%s  %s\n' "$BLENDER_SHA256" "$blender_archive" | sha256sum --check -; then
               blender_verified=1
               break
@@ -71,12 +83,23 @@ jobs:
               raise SystemExit('Viewer server did not start')
           PY
           node tests/browser_smoke.cjs http://127.0.0.1:8000/maketwin-example/ "$RUNNER_TEMP/maketwin-browser" http://127.0.0.1:8000/maketwin-tests/
+          node tests/browser_selection.cjs http://127.0.0.1:8000/maketwin-example/ "$RUNNER_TEMP/maketwin-selection"
+      - name: Hosted demo layouts
+        run: |
+          python scripts/sync_demo_viewer.py --check
+          python -m http.server 8001 --bind 127.0.0.1 --directory docs/livedemo > "$RUNNER_TEMP/demo-server.log" 2>&1 &
+          demo_pid=$!
+          trap 'kill "$demo_pid"' EXIT
+          node tests/browser_layout.cjs http://127.0.0.1:8001 "$RUNNER_TEMP/demo-layout"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: maketwin-integration-evidence
+          name: maketwin-integration-${{ matrix.version }}-evidence
           path: |
             ${{ runner.temp }}/maketwin-tests
             ${{ runner.temp }}/maketwin-example
             ${{ runner.temp }}/maketwin-browser
+            ${{ runner.temp }}/maketwin-selection
             ${{ runner.temp }}/viewer-server.log
+            ${{ runner.temp }}/demo-layout
+            ${{ runner.temp }}/demo-server.log

@@ -30,7 +30,7 @@ def args():
     return out
 
 
-def reset_scene(product_size=None, fps=30):
+def reset_scene(product_size=None, fps=30, product_name=None):
     """Empty the scene and set metric units. product_size=(W, D, H) in metres."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -42,6 +42,8 @@ def reset_scene(product_size=None, fps=30):
     if product_size:
         set_product_size(*product_size)
     scene["c3d_allowed_contacts"] = "[]"
+    if product_name:
+        scene["c3d_product_name"] = str(product_name)
     return scene
 
 

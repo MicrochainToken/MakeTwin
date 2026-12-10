@@ -3,6 +3,7 @@
 // A page supplies the elements and renders its own step UI from the player state.
 import * as THREE from 'three';
 import {installPartPicker} from './part-picker.js';
+import {installPartSelection} from './part-selection.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -31,9 +32,15 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
   // Part labels start hidden; the page's Show labels button turns them on (?labels=1 starts with them on).
   const state = {player: null, director: null, guides: [], clips: [], manifest: {}, labelsOn: new URLSearchParams(location.search).get('labels') === '1'};
   const partObjects = new Map(), partNames = {};
+  const selection = installPartSelection({viewer, renderer, camera,
+    partName: id => partNames[id] || pretty(id), onClear: () => picker.clear()});
   const picker = installPartPicker({
     viewer, renderer, camera,
     partName: id => partNames[id] || pretty(id),
+    onSelect: hit => {
+      if (hit) { state.player?.pause(); state.director?.manual?.(); }
+      selection.select(hit);
+    },
   });
 
   function resize() {
@@ -115,7 +122,8 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
     state.director = createCameraDirector({THREE, camera, controls, root, views, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches});
     state.player = createGuidePlayer({THREE, mixer: new THREE.AnimationMixer(root), root, clips: gltf.animations, guides: state.guides,
       clipCameras: state.manifest.clipCameras || {}, director: state.director, ui: false, onChange});
-    Object.assign(state,{root,renderer,camera,controls,scene,partObjects});
+    Object.assign(state,{root,renderer,camera,controls,scene,partObjects,clearSelection:()=>picker.clear()});
+    selection.setModel(root);
     picker.setModel(root);
     resize();
     onReady?.(state);
@@ -141,6 +149,7 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
     if(onOrientation){const q=camera.quaternion.clone().invert(), length=Math.hypot(q.x,q.y,q.z);onOrientation(length?q.x/length:1,length?q.y/length:0,length?q.z/length:0,q.w);}
     if (state.player) updateLabels();
     picker.update();
+    selection.update();
   });
 
   return {state, pan, setView, rotateView, auto: () => state.player && state.director?.auto(state.player.time),

@@ -64,7 +64,7 @@ const path = require('node:path');
     const pickerPage = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true});
     pickerPage.on('pageerror', e => errors.push(e.message));
     pickerPage.on('console', m => {if(m.type()==='error')errors.push(m.text())});
-    await require('./browser_part_picker.cjs')(pickerPage, url, out);
+    await require('./browser_part_picker.cjs')(pickerPage, page.url(), out);
     await pickerPage.close();
     // A genuinely static GLB must still load and install explorer controls.
     const staticPage = await browser.newPage({viewport: {width: 1280, height: 900}});
