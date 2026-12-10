@@ -2,10 +2,10 @@
 
 All notable changes are documented here. This project follows [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-10
 
 ### Added
-- Docker setup with pinned Blender, Python, Pillow, Poppler and Node.js, mounted inputs/outputs, and a local viewer service.
+- Optional Docker setup with checksum-pinned Blender plus Python, Pillow, Poppler and Node.js, mounted inputs/outputs, and a local viewer service.
 - Container regression, export and browser checks in CI.
 
 ### Changed

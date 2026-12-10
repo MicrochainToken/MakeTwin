@@ -8,11 +8,16 @@ on:
       - '.dockerignore'
       - 'compose.yaml'
       - 'requirements.txt'
+      - 'VERSION'
+      - 'SKILL.md'
+      - 'README.md'
+      - 'reference/**'
       - 'scripts/**'
       - 'tests/**'
       - 'examples/**'
       - 'templates/**'
       - 'docs/DOCKER.md'
+      - 'docs/VALIDATION.md'
       - '.github/workflows/docker.yml'
 
 permissions:
