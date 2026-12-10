@@ -1,5 +1,42 @@
 # Validation status
 
+## Unreleased usability changes
+
+Local validation on 2026-12-10 covers Blender 4.2.23 LTS and 5.2.2 LTS,
+Python 3.11.2 with Pillow 13.0.0, Node.js 22.23.5 and native Chromium with
+Playwright 1.65.1. Both Blender binaries ran through the x86-64 compatibility
+runtime on ARM Linux. The pinned versions are also in the integration CI matrix;
+the changed workflows have not run on GitHub yet.
+
+The full regression suite passed on both Blender versions, including geometry,
+motion, normal/fast export, camera/render, Python and five Node suites. The
+organized first-model output passed build/check/export and metadata audits.
+Browser checks covered authored layout loading, display inspection, reset/replay,
+part picking, static models and stationary normal/fast guides. Both hosted demos
+were checked at 1440, 800 and 375 pixels for loading, product titles, horizontal
+overflow, touch-sized downloads and separation of hints, controls and the model
+canvas, without console/page errors or failed requests. Click-to-outline checks
+on the mini oven and hosted engine also cover real raycast selection, largest
+outer contour, camera tracking, unchanged source materials/transforms, clearing
+and playback reset. At 1280, 375 and 320 pixels, the approved grey card aligns
+with the guide dropdown, keeps the name larger than the model dimensions and
+fits values rounded to at most one decimal place. These sizes describe generated
+geometry, not independently verified physical measurements.
+
+Canonical and legacy archive identities and every manifest hash are tested.
+Legacy flat and organized delivery layouts retain source-revision validation;
+organized reports take precedence and cannot silently fall back to old passing
+reports. See [migration notes](MIGRATION.md).
+
+These checks do not validate product fidelity, native macOS/Windows execution or
+all Blender versions above 4.2. Docker configuration was updated for the renamed
+archive and organized output. A Docker executable is unavailable in this local
+environment, so a fresh container build remains for CI; previous release Docker
+results below are historical evidence. The user also reported a successful
+Docker Desktop build, full regression suite and smoke export on Apple Silicon
+before the final outline integration; that does not validate the final container. Project source and documentation now use
+the MIT license; third-party notices are retained.
+
 ## v1.2.0 validation
 
 This release adds optional Docker tooling and instructions for targeted component

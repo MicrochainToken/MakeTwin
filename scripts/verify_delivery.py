@@ -5,7 +5,7 @@ import json
 import struct
 from pathlib import Path
 
-from delivery_files import viewer_assets
+from delivery_files import viewer_assets, viewer_path, report_path
 from guide_schema import validate_guides, validate_clip_cameras
 from artifact_revision import revision, check_report_issues, write_json
 
@@ -32,7 +32,7 @@ def audit(project):
         source = revision(project / 'model.blend')
         model = revision(project / 'model.glb')
         manifest = json.loads((project / 'model.manifest.json').read_text())
-        checks = json.loads((project / 'checks.json').read_text())
+        checks = json.loads(report_path(project).read_text())
         renders = json.loads((project / 'renders/render-manifest.json').read_text())
         for label, record in [('Export', manifest), ('Renders', renders)]:
             if record.get('provenance', {}).get('sourceBlend', {}).get('sha256') != source['sha256']:
@@ -61,7 +61,7 @@ def audit(project):
             if not embedded or json.loads(embedded) != {k:manifest[k] for k in ('schemaVersion','cameraViews','guides','clipCameras')}:
                 issues.append('GLB camera metadata differs from its manifest.')
             for asset in viewer_assets():
-                if not (project / asset.name).is_file():
+                if not (viewer_path(project) / asset.name).is_file():
                     issues.append('Missing portable viewer file: ' + asset.name)
         if clips != expected:
             issues.append('Animation names in GLB and export manifest differ.')

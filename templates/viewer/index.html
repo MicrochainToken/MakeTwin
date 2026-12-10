@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f7f5">
-<title>Reusable product explorer</title>
+<title>MakeTwin product explorer</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="guide.css?v=part-picker">
 <style>
@@ -61,9 +61,7 @@
     <div class="download-actions"><a class="download-link" id="download" download><span aria-hidden="true">↓</span> Download 3D model (GLB)</a><a class="download-link" id="download-json" download><span aria-hidden="true">↓</span> Download Metadata (JSON)</a></div>
   </div>
   <div class="stage">
-    <div class="strip"><span id="count">STEP 1 / 1</span><div id="dots" role="group" aria-label="Steps"></div><div class="picker" id="picker"><label for="guide-select">GUIDE</label><select id="guide-select"><option value="" disabled selected>Guide dropdown</option></select></div></div>
-    <section class="viewer-panel" aria-label="Interactive 3D demonstration">
-      <div class="viewer-top"><div class="viewer-tools">
+    <div class="strip"><span id="count">STEP 1 / 1</span><div id="dots" role="group" aria-label="Steps"></div><div class="picker" id="picker"><label for="guide-select">GUIDE</label><select id="guide-select"><option value="" disabled selected>Guide dropdown</option></select></div>      <div class="viewer-top"><div class="viewer-tools">
           <button id="toggle-labels" class="labels-button" type="button" aria-pressed="false">Show labels</button>
           <button id="reset-view" class="icon-button reset-button" aria-label="Reset viewing angle" title="Reset viewing angle"><span aria-hidden="true">↻</span><small>Reset</small></button>
           <div class="orientation" role="group" aria-label="Rotate model to a standard view">
@@ -76,16 +74,20 @@
               <button class="cube-face cube-bottom" data-view="bottom" aria-label="Bottom view">Bottom</button>
             </div>
           </div>
-      </div></div>
+      </div></div></div>
+    <section class="viewer-panel" aria-label="Interactive 3D demonstration">
 
-      <aside class="showcase-readouts" aria-label="Model playback state"><dl><dt>Components</dt><dd id="metric-parts">—</dd><dt>Playback</dt><dd id="metric-speed">1×</dd><dt id="metric-label" hidden></dt><dd id="metric-value" hidden></dd></dl><small>Animation state. Dimensions and motion may include documented simplifications.</small></aside>
+
+
+        <div id="gesture-hint">Click a part to identify it <span>·</span> Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Shift + drag to pan</div>
       <div id="viewer">
         <div id="loading"><div class="loading-ring"></div><p>Getting the model ready…</p></div>
         <div id="labels" aria-hidden="true"></div>
-        <div id="gesture-hint">Click a part to identify it <span>·</span> Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Shift + drag to pan</div>
+
       </div>
       <div class="step-instruction" aria-live="polite"><small id="cap-step">STEP 01</small><p id="cap-text"></p><div class="tip" id="cap-tip" hidden></div></div>
     </section>
+      <aside class="showcase-readouts" aria-label="Model playback state"><dl><dt>Components</dt><dd id="metric-parts">—</dd><dt>Playback</dt><dd id="metric-speed">1×</dd><dt id="metric-label" hidden></dt><dd id="metric-value" hidden></dd></dl><small>Animation state. Dimensions and motion may include documented simplifications.</small></aside>
       <section id="explorer-panel" class="explorer-panel" aria-label="Model exploration controls">Loading controls…</section>
     <div class="controls">
       <button id="tour" type="button">Play Full Tour</button>
@@ -120,7 +122,7 @@ function buildDots(p) {
     b.title = s.instruction; b.setAttribute('aria-label', `Step ${i + 1}: ${s.instruction}`);
     b.onclick = () => p.playStep(i); dots.append(b);
   });
-  $('guide-title').textContent = p.guide.title || pretty(p.clipName);
+
   drawTicks($('ticks'), p.guide.steps, p.duration);
 }
 
@@ -155,12 +157,15 @@ function renderMetric(metric) {
 const caption = document.querySelector('.step-instruction');
 const g = startGuide({onFrame:(dt,state)=>{state.explorer?.update(dt); if(state.player)renderMetric(state.explorer?.active ? null : ShowcaseState.readout(state.player,state.manifest).metric);},file, viewer: $('viewer'), labelLayer: $('labels'), onChange: render, background: null,
   onOrientation: (x,y,z,w) => { document.querySelector('.view-cube').style.transform = `matrix3d(${new DOMMatrix().rotateAxisAngle(-x,y,-z,2*Math.acos(Math.max(-1,Math.min(1,w)))*180/Math.PI).toFloat64Array().join(',')})`; },
-  bottomInset: () => caption.offsetHeight + 22,
+  bottomInset: () => 0,
   onError: e => {
-    $('loading').innerHTML = `<p>Could not load ${file}: ${e.message || e}</p><small>Open the viewer through a local web server to load the 3D model.</small>`;
+    $('loading').textContent = `Could not load ${file}: ${e.message || e}. Open the complete output through a local web server.`;
   },
   async onReady(state) {
     displayManifest=state.manifest;
+    const productName = params.get('title') || state.manifest.product?.name || state.manifest.title || pretty(file.split('/').pop().split('?')[0].replace(/\.glb$/i, ''));
+    $('guide-title').textContent = productName === 'Model' ? 'Product explorer' : productName;
+    document.title = $('guide-title').textContent + ' | MakeTwin';
     const p = state.player, sel = $('guide-select');
     const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.append(o); };
     if (state.guides.length) { const og = document.createElement('optgroup'); og.label = 'Guides'; state.guides.forEach(x => add(og, x.clip, x.title || pretty(x.clip))); sel.append(og); }
@@ -184,7 +189,7 @@ const g = startGuide({onFrame:(dt,state)=>{state.explorer?.update(dt); if(state.
     $('loading').hidden = true;
     state.explorer=await installExplorer(state, $('explorer-panel'), file);
     for(const element of [document.querySelector('.controls'),$('dots'),$('guide-select'),$('restart')]){
-      for(const event of ['click','input','change'])element.addEventListener(event,()=>state.explorer?.restore(),true);
+      for(const event of ['click','input','change'])element.addEventListener(event,()=>{state.clearSelection?.();state.explorer?.restore();},true);
     }
   }});
 const P = () => g.state.player;

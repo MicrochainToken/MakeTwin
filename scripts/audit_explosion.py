@@ -59,6 +59,7 @@ def main():
     a = p.parse_args()
     if a.minimum < 1: p.error('minimum must be positive')
     report = audit(json.loads(a.manifest.read_text()), json.loads(a.explorer.read_text()), a.minimum)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({k: report[k] for k in ('passed', 'modeledParts', 'displayGroups', 'separatedParts', 'errors')}))
     return 0 if report['passed'] else 1

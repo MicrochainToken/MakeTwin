@@ -25,3 +25,5 @@ jobs:
           for t in camera_math_test guide_player_test showcase_state_test explorer_state_test explorer_controller_test; do
             node tests/$t.cjs
           done
+      - name: Shared demo assets
+        run: python scripts/sync_demo_viewer.py --check

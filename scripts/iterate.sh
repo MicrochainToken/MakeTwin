@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One build round in one command: build.py -> model.blend -> checks.json -> renders/.
+# One build round: build.py -> model.blend -> checks/checks.json -> renders/.
 #   scripts/iterate.sh PROJECT_DIR [--clips none|all|a,b] [--size 320] [--no-render]
 # Prints only summaries. Use this instead of running the three steps separately.
 set -uo pipefail
@@ -18,7 +18,7 @@ cd "$P"
 echo "== build"
 "$HERE/blender.sh" -b --python build.py -- --out model.blend || { echo "[c3d] build failed; fix build.py"; exit 1; }
 echo "== check"
-"$HERE/blender.sh" -b model.blend --python "$HERE/check_model.py" -- --report checks.json
+"$HERE/blender.sh" -b model.blend --python "$HERE/check_model.py" -- --report checks/checks.json
 check=$?
 if [ "$RENDER" = 1 ]; then
   echo "== render ($SIZE px, clips: $CLIPS)"

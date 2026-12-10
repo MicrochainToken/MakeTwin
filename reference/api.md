@@ -8,7 +8,7 @@ Every shape function returns a new mesh object in world space; register it with 
 | Call | Does |
 |---|---|
 | `core.args()` | dict of `--key value` arguments after `--` |
-| `core.reset_scene(product_size=(W, D, H))` | empty scene, metric units; call first |
+| `core.reset_scene(product_size=(W, D, H), product_name="Product name")` | empty scene, metric units and optional viewer title; call first |
 | `core.gap()` | product-scaled separation (≥ 0.3 mm) for seams, insets, clearances |
 | `core.part(obj, pid, material=None, parent=None, label=None)` | register a part (names object + mesh, centres its origin) |
 | `core.set_parent(child, parent)` | parent, keeping world placement |
@@ -90,7 +90,7 @@ choose a separate name for a separate finish.
 
 ```python
 import os, sys
-SKILL_DIR = "/path/to/mechanical-explorer-test"
+SKILL_DIR = "/path/to/maketwin"
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from c3d import anim, core, joints, materials, shapes
 OUT = os.path.abspath(core.args().get("out", "model.blend"))

@@ -1,14 +1,14 @@
 <div align="center">
 
-<h4 align="center"><img src="assets/maketwin-logo.png" width="112" alt="MakeTwin logo" /><br /><img src="assets/MakeTwin_wordmark.svg" width="260" alt="MakeTwin" /></h4>
+<h4 align="center"><img src="assets/maketwin-logo.png" width="112" alt="MakeTwin logo" /><br /><img src="assets/maketwin-wordmark.svg" width="260" alt="MakeTwin" /></h4>
 
 **Your digital product explorer.**
 
-[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](CHANGELOG.md) [![Blender](https://img.shields.io/badge/Blender-4.2%2B-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
+[![CI](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/MicrochainToken/MakeTwin/actions/workflows/ci.yml) [![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Blender](https://img.shields.io/badge/tested_Blender-4.2.23_%7C_5.2.2-orange.svg)](https://www.blender.org) [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](requirements.txt) [![Viewer](https://img.shields.io/badge/viewer-Three.js-000000.svg)](https://threejs.org)
 
 </div>
 
-MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. Model appliances, furniture and other products, then refine individual components in normal chat. **Version 1.2.0 adds optional Docker setup and a revision workflow with recoverable snapshots.** General product fidelity is not yet validated; see [validation status](docs/VALIDATION.md).
+MakeTwin turns product photos and manuals into explorable digital twins, built with your own coding agent. Model appliances, furniture and other products, then refine individual components in normal chat. **Version 1.2.0 adds optional Docker setup and a revision workflow with recoverable snapshots.**
 
 <h2 align="center">
   <a href="https://microchaintoken.github.io/MakeTwin/livedemo/">Try the live demo</a>
@@ -16,13 +16,22 @@ MakeTwin turns product photos and manuals into explorable digital twins, built w
 
 <p align="center"><img src="docs/demo.gif" width="720" alt="MakeTwin demo: a guided take-apart tour of a radial engine"></p>
 
+## Quick start
+
+1. Install the [native tools](#setup), or use the optional [Docker setup](docs/DOCKER.md).
+2. Build the bundled example: `python3 scripts/doctor.py --smoke --out ../maketwin-example`.
+3. Run `python3 scripts/view.py ../maketwin-example`, then open http://127.0.0.1:8000.
+
+To model your own product, open the skill in your coding agent and provide photos,
+a manual if available, and a separate output folder. See [your first model](#make-your-first-model).
+
 ## What you get
 
 - **Named, reusable parts**: a Blender model and GLB where every part has an ID, a function, and relationships to its neighbours.
 - **A browser viewer**: take apart, isolate, see through, and cut sections of the model, with a guided tour.
 - **Honest evidence labels**: details are tagged observed, inferred, or illustrative, and checks report what passed and what did not.
 
-The skill's install ID is `mechanical-explorer-test`, kept for compatibility. Models can contain labeled approximations; review the delivered findings before treating a model as accurate.
+The skill's install name is `maketwin`. Existing `mechanical-explorer-test` installations keep working; see [migration notes](docs/MIGRATION.md) before replacing one.
 
 ## Setup
 
@@ -79,7 +88,7 @@ On Linux, use the path to your Blender executable. On Windows PowerShell, use `$
 
 </details>
 
-Install Poppler with your operating system’s package manager; on macOS, `brew install poppler`. `doctor.py` reports the tools it finds and makes no model/provider calls. Node.js 22+ is needed for the viewer regression tests. Poppler and Node.js are not needed to open a finished viewer.
+Install Poppler with your operating system’s package manager; on macOS, `brew install poppler`. `doctor.py` prints a short checklist and makes no model/provider calls. Use `--json` for the complete machine-readable result, or `--report FILE` to save it. Node.js 22+ is needed for the viewer regression tests. Poppler and Node.js are not needed to open a finished viewer.
 
 ## Try the bundled example
 
@@ -87,13 +96,12 @@ From this skill folder after setup, choose a new empty output directory:
 
 ```sh
 python3 scripts/doctor.py --smoke --out ../maketwin-example
-python3 -m http.server 8000 --bind 127.0.0.1 --directory ../maketwin-example
+python3 scripts/view.py ../maketwin-example
 ```
 
 Open http://127.0.0.1:8000. The smoke run builds, checks and exports the synthetic
 mini oven, copies the complete viewer, and validates its bundled `parts.json` and
-`explorer.json`. It needs Blender but makes no model calls. The oven is a tooling
-example, not a reconstruction of a real product or a certified appliance.
+`explorer.json`. It needs Blender but makes no model calls. The oven is a deterministic tooling example; see [limitations](#limitations).
 
 Smoke output does not include review renders or a human acceptance report. For
 agent-generated deliveries, follow SKILL.md's full render/review workflow. To
@@ -125,7 +133,9 @@ Use any coding agent with file and shell access. MakeTwin makes no model or prov
 ## Refine an existing model
 
 Describe changes to your agent in normal chat. You can click a component in the
-viewer to see its name, or supply a screenshot; a part ID is optional. Ask the
+viewer to outline its outer shape and see its name, or supply a screenshot; a
+part ID is optional. The smaller Model size values are generated-model dimensions,
+rounded to one decimal place, not verified real-world measurements. Ask the
 agent to revise the current delivery using the [revision workflow](reference/model-revisions.md),
 preserve the previous version and report which output folder contains the update.
 
@@ -139,6 +149,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Use **Play full tour**, **Take apart**, **Isolate**, **Transparent context**, and the separation slider. The section preview is an uncapped visual cut.
 
+New agent deliveries use `export_glb.py --layout organized`; legacy flat exports remain supported. Keep primary model/metadata/source files at the top level, tool reports in `checks/`, and review images in `renders/`.
+
 Share the complete output folder, including `model.glb`, its manifest, `parts.json`, `explorer.json`, and all viewer assets. Opening only the HTML file or sharing only the GLB will not provide the complete viewer experience. The `.blend` and `.glb` can also be opened independently in compatible desktop tools.
 
 | Output | Contents |
@@ -148,7 +160,9 @@ Share the complete output folder, including `model.glb`, its manifest, `parts.js
 | `parts.json` | Part IDs, functions, assemblies, attachments, interfaces, evidence, and movement. |
 | `explorer.json` | Staged display offsets and selection groups. |
 | `build.py` | Rebuildable scene source; retain referenced helpers or companion source files. |
-| `REVIEW.md`, checks, and renders | Assumptions, completed checks, and remaining problems. |
+| `viewer/` | Portable browser assets; open through the root entry point or `scripts/view.py`. |
+| `checks/` | Geometry/metadata reports and tool logs. |
+| `REVIEW.md`, `renders/` | Assumptions, review images, and remaining problems. |
 
 ## Metadata other tools can use
 
@@ -156,9 +170,9 @@ IDs match the exported parts. A record can explain that a filter removes debris,
 
 See the [part metadata contract](reference/reusable-parts.md) for the schema and [take-apart contract](reference/take-apart.md) for display groups. These files let other agents address the model without depending on this viewer.
 
-## Detail and accuracy
+## Limitations
 
-There is no component-count target. Model detail should explain a function or a visible interface. Hidden construction can be inferred when useful, with explicit evidence labels. Unknown specifications and performance numbers must stay unknown.
+General product fidelity is not yet validated. Review each delivery before relying on its dimensions or function. There is no component-count target. Model detail should explain a function or a visible interface. Hidden construction can be inferred when useful, with explicit evidence labels. Unknown specifications and performance numbers must stay unknown.
 
 An exploded display is an inspection arrangement, not automatically a physically valid service procedure. Passing metadata validation establishes ID/schema consistency; it does not certify the model’s geometry or function. The workflow preserves failed checks and partial status. See [validation notes](docs/VALIDATION.md) for implementation evidence and known limitations.
 
@@ -170,9 +184,9 @@ An exploded display is an inspection arrangement, not automatically a physically
 Run from this skill folder, replacing the output path:
 
 ```sh
-python3 scripts/validate_parts.py --manifest /path/to/output/model.manifest.json --parts /path/to/output/parts.json --out /path/to/output/parts-audit.json
-python3 scripts/audit_explosion.py --manifest /path/to/output/model.manifest.json --explorer /path/to/output/explorer.json --minimum 1 --out /path/to/output/explosion-audit.json
-python3 scripts/verify_delivery.py /path/to/output --report /path/to/output/delivery-report.json
+python3 scripts/validate_parts.py --manifest /path/to/output/model.manifest.json --parts /path/to/output/parts.json --out /path/to/output/checks/parts-audit.json
+python3 scripts/audit_explosion.py --manifest /path/to/output/model.manifest.json --explorer /path/to/output/explorer.json --minimum 1 --out /path/to/output/checks/explosion-audit.json
+python3 scripts/verify_delivery.py /path/to/output --report /path/to/output/checks/delivery-report.json
 ```
 
 The Blender geometry checker and exporters are documented in [SKILL.md](SKILL.md). Normal export preserves joint hierarchy. `--fast-transform-export` is available for dense rigid-transform animations; it flattens GLB mesh nodes while the Blender source and metadata retain assembly meaning. It does not export animated mesh deformation.
@@ -189,7 +203,7 @@ bash tests/run_tests.sh ./test-output
 python3 scripts/package_showcase.py --out ./maketwin-1.2.0.zip
 ```
 
-These commands make no model calls. The suite includes Blender fixtures, export guards, metadata checks, and viewer tests. The ZIP uses the stable `mechanical-explorer-test/` root and includes VERSION, documentation, examples, tests, the portable viewer and its bundled preview. It excludes local inputs, outputs, caches and Git history.
+These commands make no model calls. The suite includes Blender fixtures, export guards, metadata checks, and viewer tests. The ZIP uses the `maketwin/` root (`--legacy-id` retains the previous install name) and includes VERSION, documentation, examples, tests, the portable viewer and its bundled preview. It excludes local inputs, outputs, caches and Git history.
 
 </details>
 
@@ -206,10 +220,12 @@ Retain the bundled [Three.js license](templates/viewer/THREE-LICENSE.txt), the e
 | `examples/` | Small reference builds. |
 | `tests/` | Regression suites; run `bash tests/run_tests.sh`. |
 | `docs/VALIDATION.md` | Validation evidence and known limitations. |
+| `docs/MIGRATION.md` | Install-name and output-layout compatibility. |
+| `docs/DEMO-ASSETS.md` | Shared demo maintenance and asset-storage policy. |
 | `assets/` | Logo and README images. |
 
 ## Versioning and changes
 
 Releases follow [Semantic Versioning](https://semver.org); the current version is in [`VERSION`](VERSION) and changes are listed in the [changelog](CHANGELOG.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to propose changes.
 
-The project's own license has not been decided yet. The bundled Three.js viewer libraries keep their own license (see above).
+MakeTwin's source code and documentation are licensed under the [MIT License](LICENSE). Bundled third-party libraries retain their own licenses and notices (see above).

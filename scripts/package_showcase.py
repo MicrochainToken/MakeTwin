@@ -9,7 +9,8 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-INSTALL_ID = 'mechanical-explorer-test'
+INSTALL_ID = 'maketwin'
+LEGACY_INSTALL_ID = 'mechanical-explorer-test'
 PUBLIC_DIRS = {'assets', 'docs', 'reference', 'scripts', 'templates', 'examples', 'tests'}
 PUBLIC_ROOT = {'SKILL.md', 'README.md', 'requirements.txt', 'VERSION', 'LICENSE',
                'CHANGELOG.md', 'PROVENANCE.md', 'CONTRIBUTING.md',
@@ -45,7 +46,8 @@ def skill_files(root=ROOT):
             yield path
 
 
-def package(out, case=None, root=None):
+def package(out, case=None, root=None, legacy_id=False):
+    install_id = LEGACY_INSTALL_ID if legacy_id else INSTALL_ID
     root = Path(root) if root is not None else ROOT
     out = Path(out).resolve()
     if out.exists():
@@ -68,10 +70,16 @@ def package(out, case=None, root=None):
             files[rel] = path
         if 'inputs/manual.pdf' not in files or 'CASE.md' not in files:
             raise ValueError('Case needs CASE.md and inputs/manual.pdf')
+    def payload(path):
+        data = path.read_bytes()
+        if path == root / 'SKILL.md':
+            data = data.replace(b'name: maketwin\n', ('name: ' + install_id + '\n').encode())
+        return data
+
     manifest = {
-        'skill': INSTALL_ID,
+        'skill': install_id,
         'version': (root / 'VERSION').read_text().strip() if (root / 'VERSION').exists() else 'unknown',
-        'files': {(name if case else name.removeprefix('Skill/')): hashlib.sha256(path.read_bytes()).hexdigest()
+        'files': {(name if case else name.removeprefix('Skill/')): hashlib.sha256(payload(path)).hexdigest()
                   for name, path in files.items()},
     }
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -80,7 +88,10 @@ def package(out, case=None, root=None):
         if case:
             with tarfile.open(temporary, 'w:gz') as archive:
                 for name, path in files.items():
-                    archive.add(path, arcname=name, recursive=False)
+                    data = payload(path)
+                    info = tarfile.TarInfo(name)
+                    info.size, info.mode = len(data), path.stat().st_mode & 0o777
+                    archive.addfile(info, io.BytesIO(data))
                 data = (json.dumps(manifest, indent=2) + '\n').encode()
                 info = tarfile.TarInfo('MANIFEST.json')
                 info.size, info.mode = len(data), 0o644
@@ -88,8 +99,9 @@ def package(out, case=None, root=None):
         else:
             with zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED) as archive:
                 for name, path in files.items():
-                    archive.write(path, INSTALL_ID + '/' + name.removeprefix('Skill/'))
-                archive.writestr(INSTALL_ID + '/PACKAGE-MANIFEST.json', json.dumps(manifest, indent=2) + '\n')
+                    info = zipfile.ZipInfo.from_file(path, install_id + '/' + name.removeprefix('Skill/'))
+                    archive.writestr(info, payload(path), compress_type=zipfile.ZIP_DEFLATED)
+                archive.writestr(install_id + '/PACKAGE-MANIFEST.json', json.dumps(manifest, indent=2) + '\n')
             with zipfile.ZipFile(temporary) as archive:
                 if archive.testzip() is not None:
                     raise ValueError('ZIP validation failed')
@@ -103,8 +115,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--case', type=Path)
+    parser.add_argument('--legacy-id', action='store_true', help='Package with the pre-migration mechanical-explorer-test install name.')
     args = parser.parse_args()
-    print(json.dumps(package(args.out, args.case), indent=2))
+    print(json.dumps(package(args.out, args.case, legacy_id=args.legacy_id), indent=2))
 
 
 if __name__ == '__main__':

@@ -47,10 +47,10 @@ class CleanInstallTests(unittest.TestCase):
             report = package_skill.package(out, root)
             with zipfile.ZipFile(out) as z:
                 files = z.namelist()
-                self.assertIn('mechanical-explorer-test/scripts/helper.py', files)
-                self.assertIn('mechanical-explorer-test/examples/generic/build.py', files)
+                self.assertIn('maketwin/scripts/helper.py', files)
+                self.assertIn('maketwin/examples/generic/build.py', files)
                 self.assertFalse(any('/evaluations/' in f or '/.git/' in f or 'storyboard' in f or 'draft' in f or f.endswith(('.glb', '.pyc')) for f in files))
-                manifest = json.loads(z.read('mechanical-explorer-test/PACKAGE-MANIFEST.json'))
+                manifest = json.loads(z.read('maketwin/PACKAGE-MANIFEST.json'))
                 self.assertIn('SKILL.md', manifest['files'])
             self.assertEqual(len(report['sha256']), 64)
             with self.assertRaises(ValueError):

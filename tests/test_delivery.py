@@ -45,6 +45,20 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(audit(self.p)['technicalPassed'])
         self.assertGreaterEqual(len(audit(self.p)['issues']), 3)
 
+    def test_organized_delivery_keeps_revision_checks(self):
+        from delivery_files import organize_delivery
+        organize_delivery(self.p)
+        (self.p / 'checks').mkdir()
+        (self.p / 'checks.json').rename(self.p / 'checks/checks.json')
+        self.assertTrue(audit(self.p)['technicalPassed'])
+        (self.p / 'model.blend').write_bytes(b'changed source')
+        self.assertFalse(audit(self.p)['technicalPassed'])
+
+    def test_invalid_organized_report_does_not_fall_back_to_passing_legacy_report(self):
+        (self.p / 'checks').mkdir()
+        write_json(self.p / 'checks/checks.json', {'summary': {'errors': 3}})
+        self.assertFalse(audit(self.p)['technicalPassed'])
+
     def test_changed_glb_is_detected(self):
         with (self.p / 'model.glb').open('ab') as stream:
             stream.write(b'changed')

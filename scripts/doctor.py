@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-from delivery_files import REQUIRED_VIEWER_FILES
+from delivery_files import REQUIRED_VIEWER_FILES, viewer_path
 VIEWER_FILES = REQUIRED_VIEWER_FILES
 
 
@@ -30,6 +30,7 @@ def inspect(agent=False):
     add('Python 3.10+', sys.version_info >= (3, 10), True, 'Use Python 3.10 or newer.')
     blender = find_blender()
     version_ok = False
+    first = ""
     if blender:
         try:
             r = subprocess.run([blender, '--version'], capture_output=True, text=True, timeout=20)
@@ -40,6 +41,7 @@ def inspect(agent=False):
         except (OSError, subprocess.TimeoutExpired):
             pass
     add('Blender 4.2+', version_ok, True, 'Install Blender 4.2+; set BLENDER to its executable if it is not found.')
+    checks[-1]['version'] = first if version_ok else None
     add('Pillow', importlib.util.find_spec('PIL') is not None, agent, 'Install with: python3 -m pip install Pillow')
     for name in ('pdftoppm', 'pdftotext', 'pdfinfo'):
         add(name, shutil.which(name), agent, 'Install Poppler for PDF manuals (macOS: brew install poppler).')
@@ -51,7 +53,7 @@ def inspect(agent=False):
             node_ok = r.returncode == 0 and int(r.stdout.strip().lstrip('v').split('.')[0]) >= 22
         except (OSError, ValueError, subprocess.TimeoutExpired):
             pass
-    add('Node.js 22+', node_ok, agent, 'Install Node.js 22+ and put node on PATH.')
+    add('Node.js 22+ (tests only)', node_ok, False, 'Install Node.js 22+ to run viewer tests.')
     for name in VIEWER_FILES:
         add('viewer/' + name, (ROOT / 'templates/viewer' / name).is_file(), True, 'Use the complete Skill folder, including templates/viewer/.')
     import hashlib
@@ -73,17 +75,19 @@ def smoke(out, blender):
     if out.exists() and any(out.iterdir()):
         raise ValueError('Smoke output directory must be empty; choose a new --out directory.')
     out.mkdir(parents=True, exist_ok=True)
+    checks_dir = out / "checks"
+    checks_dir.mkdir()
     env = dict(os.environ, BLENDER=blender)
     commands = [
         [blender, '-b', '--python-exit-code', '1', '--python', str(ROOT / 'examples/mini-oven/build.py'), '--', '--out', str(out / 'model.blend')],
-        [blender, '-b', str(out / 'model.blend'), '--python-exit-code', '1', '--python', str(ROOT / 'scripts/check_model.py'), '--', '--report', str(out / 'checks.json')],
-        [blender, '-b', str(out / 'model.blend'), '--python-exit-code', '1', '--python', str(ROOT / 'scripts/export_glb.py'), '--', '--out', str(out / 'model.glb')],
+        [blender, '-b', str(out / 'model.blend'), '--python-exit-code', '1', '--python', str(ROOT / 'scripts/check_model.py'), '--', '--report', str(checks_dir / 'checks.json')],
+        [blender, '-b', str(out / 'model.blend'), '--python-exit-code', '1', '--python', str(ROOT / 'scripts/export_glb.py'), '--', '--out', str(out / 'model.glb'), '--layout', 'organized'],
     ]
     for i, command in enumerate(commands, 1):
-        with (out / f'step-{i}.log').open('w') as log:
+        with (checks_dir / f'step-{i}.log').open('w') as log:
             r = subprocess.run(command, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=600)
         if r.returncode:
-            raise RuntimeError(f'Smoke step {i} failed; inspect {out / ("step-" + str(i) + ".log")}')
+            raise RuntimeError(f"Smoke step {i} failed; inspect {checks_dir / ('step-' + str(i) + '.log')}")
     import shutil
     for name in ('parts.json', 'explorer.json', 'PLAN.md', 'build.py'):
         shutil.copy2(ROOT / 'examples/mini-oven' / name, out / name)
@@ -94,10 +98,10 @@ def smoke(out, blender):
         ('parts-audit.json', validate(manifest, json.loads((out / 'parts.json').read_text()))),
         ('explosion-audit.json', audit(manifest, json.loads((out / 'explorer.json').read_text()), 1)),
     ):
-        (out / filename).write_text(json.dumps(report, indent=2) + '\n')
+        (checks_dir / filename).write_text(json.dumps(report, indent=2) + '\n')
         if not report['passed']:
             raise RuntimeError(f'Example metadata failed: {filename}')
-    missing = [n for n in ('parts.json', 'explorer.json', 'model.blend', 'model.glb', 'model.manifest.json', *VIEWER_FILES) if not (out / n).is_file()]
+    missing = [n for n in ('parts.json', 'explorer.json', 'model.blend', 'model.glb', 'model.manifest.json', *VIEWER_FILES) if not ((viewer_path(out) if n in VIEWER_FILES else out) / n).is_file()]
     if missing:
         raise RuntimeError('Missing smoke outputs: ' + ', '.join(missing))
     return dict(passed=True, output=str(out), model='model.glb', note='Deterministic generic example only; no AI/provider calls, product reconstruction or human acceptance.')
@@ -109,6 +113,7 @@ def main():
     p.add_argument('--smoke', action='store_true', help='Build/check/export the generic oven without AI calls.')
     p.add_argument('--out', type=Path, help='Empty output directory for --smoke; required to avoid modifying the Skill checkout.')
     p.add_argument('--report', type=Path)
+    p.add_argument('--json', action='store_true', help='Print the complete machine-readable report.')
     a = p.parse_args()
     if a.smoke and a.out is None:
         p.error('--smoke requires --out DIR')
@@ -122,7 +127,27 @@ def main():
     if a.report:
         a.report.parent.mkdir(parents=True, exist_ok=True)
         a.report.write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps(result, indent=2))
+    if a.json:
+        print(json.dumps(result, indent=2))
+    else:
+        for check in checks:
+            if check['name'].startswith('viewer/'):
+                continue
+            mark = '✓' if check['available'] else ('✗' if check['required'] else '○')
+            print(f"{mark} {check.get('version') or check['name']}" + ('' if check['required'] else ' (optional)'))
+            if check['fix']:
+                print('  ' + check['fix'])
+        assets = [c for c in checks if c['name'].startswith('viewer/')]
+        missing = [c['name'] for c in assets if not c['available']]
+        print(('✗ Missing viewer assets: ' + ', '.join(missing)) if missing else f'✓ Portable viewer ({len(assets)} assets)')
+        if result.get('smoke', {}).get('passed'):
+            import shlex
+            print('✓ Example built, checked and exported')
+            print('View it: python3 scripts/view.py ' + shlex.quote(str(a.out)))
+            print('Then open http://127.0.0.1:8000')
+        elif result.get('smoke'):
+            print('✗ ' + result['smoke']['error'])
+        print('Ready.' if result['passed'] else 'Setup needs attention.')
     return 0 if result['passed'] else 1
 
 
