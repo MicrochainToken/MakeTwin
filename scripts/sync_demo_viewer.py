@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the shared GitHub Pages viewer from the portable template."""
+"""Verify the pinned hosted demo, or refresh an unpinned demo from the template."""
 from pathlib import Path
 import argparse
 from delivery_files import viewer_assets
@@ -7,6 +7,20 @@ from delivery_files import viewer_assets
 
 def sync(root=None, check=False):
     root = Path(root) if root else Path(__file__).resolve().parents[1]
+    baseline = root / 'docs/livedemo/VIEWER-BASELINE.json'
+    if baseline.is_file():
+        import hashlib
+        import json
+        site = baseline.parent.resolve()
+        pinned = json.loads(baseline.read_text())
+        for name, digest in pinned['files'].items():
+            asset = (site / name).resolve()
+            if not asset.is_relative_to(site) or not asset.is_file():
+                raise ValueError('Missing pinned demo asset: ' + name)
+            if hashlib.sha256(asset.read_bytes()).hexdigest() != digest:
+                raise ValueError('Pinned demo asset changed: ' + name)
+        print('Hosted demo baseline verified: v' + pinned['version'])
+        return
     target = root / 'docs/livedemo/viewer'
     expected = {asset.name: asset.read_bytes() for asset in viewer_assets()}
     text = expected['index.html'].decode().replace('<div class="titlebar">', '<nav class="demo-nav"><a class="demo-home-link" href="../index.html">All demos</a></nav>\n  <div class="titlebar">')
