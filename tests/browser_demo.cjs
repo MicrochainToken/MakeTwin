@@ -52,7 +52,11 @@ const path = require('node:path');
         }));
         assert.equal(layout.stage, 'block', 'Original desktop composition');
         assert.equal(layout.panel, 'absolute', 'Original floating panels');
-        await page.screenshot({path: path.join(out, `${product}-${width}.png`), fullPage: true});
+        // Capture the completed frame without continuous software WebGL rendering
+        // competing with screenshot readback on the smaller CI runners.
+        await page.evaluate(() => guideViewer.renderer.setAnimationLoop(null));
+        await page.screenshot({path: path.join(out, `${product}-${width}.png`),
+          fullPage: true, timeout: 90000});
         assert.deepEqual(errors, []);
         assert.deepEqual(failed, []);
         report.push({product, width, name, layout, errors, failed});
