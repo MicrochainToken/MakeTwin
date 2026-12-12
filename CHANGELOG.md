@@ -4,6 +4,9 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## [Unreleased]
 
+### Fixed
+- Restore the hosted demo to its pre-outline v1.2.0 appearance and click-to-name labels, independently of the released skill templates.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added

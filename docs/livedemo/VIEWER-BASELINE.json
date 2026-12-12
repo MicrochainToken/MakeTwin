@@ -1,0 +1,32 @@
+{
+  "version": "1.2.0",
+  "sourceCommit": "84ed22910ad7beb92d2c3769eed029f7f9415a83",
+  "note": "Hosted demo intentionally retains the pre-outline appearance. Product-page asset URLs and the shared picker import are rebased to viewer/; cache keys distinguish the restored assets. Generated-delivery templates remain independent.",
+  "files": {
+    "viewer/guide.css": "71170a733d0d28f234651c11441104261a138e44efa716751c29224e31f04581",
+    "viewer/vendor-examples-jsm-controls-OrbitControls.js": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+    "viewer/vendor-examples-jsm-utils-BufferGeometryUtils.js": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+    "viewer/THREE-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+    "viewer/vendor-build-three.module.js": "0a3368c165eea773490aec7b77c22de70e3eac288503409256fdbf4d12578416",
+    "viewer/EARCUT-LICENSE.txt": "cd661c432ea8243974e6fde6fc433ebee3e96525ca8b66321b9d9971674ede60",
+    "viewer/camera-views.json": "6ce34fe0352a8d6bafcababda01562824affa441306b109739ecbf3937746c0c",
+    "viewer/showcase-state.js": "ccfd5c0ab5e28f3f9e07619368b401f125edc73b6328e7af6fbc30ec5355c578",
+    "viewer/explorer.css": "ba5323f565aa1cfa30ebb40e2f4b36f0845f6542e26b8913d2244ad8f624a9ff",
+    "viewer/reference-ui.css": "3d9b751f36f84de162ce22557f83744e61320b412ced65210e3ef73ee165dfcf",
+    "viewer/vendor-examples-jsm-environments-RoomEnvironment.js": "85869bdd22f7cf0b22e68dcefe6cb710480af0f5c901a76f7a7764fd07fc8014",
+    "viewer/explorer-state.js": "3473378e3bd39719e623cea50257811b20a7663de00e2de4aef015214a33cff7",
+    "viewer/vendor-sources.json": "f0dd7532cd07e4e304900b12430dac2318daa2d0728475c6d58a02655dc57a7f",
+    "viewer/vendor-examples-jsm-loaders-GLTFLoader.js": "840481cfb1c14d5ae118bc780b67fa0573535af69ca73a8a63952642bea1ba2c",
+    "viewer/maketwin-logo.png": "b54e34ead174dbbac6c665a8e43260bd1761770badcfae50cce822add4ef8fb5",
+    "viewer/camera-director.js": "43de070a5837ce2617343eec383b0d3a8027853803354370cb1e502c993be981",
+    "viewer/guide-core.js": "329d130098a875a63c7864da3ac6fbcf629b3df1e8c5d64f819f087f14062a5d",
+    "viewer/explorer-controller.js": "d4ce75c902436558a50580fbb536aa8e43e6cb9cee065db4df31d0071ac15e98",
+    "viewer/maketwin.css": "4f04594899ac599f46be043ffc4af6767d0743ad318d65cb2ced497f3e7cd039",
+    "viewer/guide-player.js": "8e668e3dd10557906d7241b62e07ffb8a44e048a0bf7801e4fa6ab3ba0f73e8a",
+    "viewer/part-picker.js": "85a6b0b6369474b5a36f8aa64a8f10083e9928f2c8b580030f2e2ae4ad29022c",
+    "products/Sirius7/index.html": "50178a1ad5da746b3fc3fc1822a28b4789405f58575dba2aa736e9e850a2a62d",
+    "products/Tissot/index.html": "c2238896727e5ff49d8506f70297eb1f0aca7afee2bea7a033f310d620b44bf0",
+    "products/viewer-nav.css": "feb58d889203014381e62dbb159498395360d2ab73392fbbcd5aea2db2de31f2",
+    "viewer/index.html": "52f8279b3a53f7d9fd71db18ae35fa6dcdea96b5480092ce61eb63910062492a"
+  }
+}

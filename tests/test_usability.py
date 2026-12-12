@@ -19,6 +19,24 @@ from package_showcase import package
 
 
 class UsabilityTests(unittest.TestCase):
+    def test_pinned_demo_is_not_overwritten_by_template_sync(self):
+        from sync_demo_viewer import sync
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / 'docs/livedemo'
+            site.mkdir(parents=True)
+            asset = site / 'page.html'
+            asset.write_bytes(b'approved demo')
+            (site / 'VIEWER-BASELINE.json').write_text(json.dumps({
+                'version': '1.2.0',
+                'files': {'page.html': hashlib.sha256(asset.read_bytes()).hexdigest()},
+            }))
+            sync(root)
+            self.assertEqual(asset.read_bytes(), b'approved demo')
+            asset.write_bytes(b'unapproved replacement')
+            with self.assertRaisesRegex(ValueError, 'Pinned demo asset changed'):
+                sync(root, check=True)
+
     def test_case_archive_retains_original_inputs_outside_skill_root(self):
         import tarfile
         with tempfile.TemporaryDirectory() as tmp:

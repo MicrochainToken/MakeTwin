@@ -84,13 +84,13 @@ jobs:
           PY
           node tests/browser_smoke.cjs http://127.0.0.1:8000/maketwin-example/ "$RUNNER_TEMP/maketwin-browser" http://127.0.0.1:8000/maketwin-tests/
           node tests/browser_selection.cjs http://127.0.0.1:8000/maketwin-example/ "$RUNNER_TEMP/maketwin-selection"
-      - name: Hosted demo layouts
+      - name: Pinned hosted demo
         run: |
           python scripts/sync_demo_viewer.py --check
           python -m http.server 8001 --bind 127.0.0.1 --directory docs/livedemo > "$RUNNER_TEMP/demo-server.log" 2>&1 &
           demo_pid=$!
           trap 'kill "$demo_pid"' EXIT
-          node tests/browser_layout.cjs http://127.0.0.1:8001 "$RUNNER_TEMP/demo-layout"
+          node tests/browser_demo.cjs http://127.0.0.1:8001 "$RUNNER_TEMP/demo-layout"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

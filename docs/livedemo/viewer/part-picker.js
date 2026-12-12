@@ -1,6 +1,6 @@
 import {Raycaster, Vector2, Vector3} from 'three';
 
-export function installPartPicker({viewer, renderer, camera, partName, onSelect}) {
+export function installPartPicker({viewer, renderer, camera, partName}) {
   const canvas = renderer.domElement;
   const popup = document.createElement('div');
   popup.className = 'selected-part';
@@ -20,7 +20,6 @@ export function installPartPicker({viewer, renderer, camera, partName, onSelect}
     selection = undefined;
     popup.hidden = true;
     label.textContent = '';
-    onSelect?.(null);
   }
 
   function update() {
@@ -82,9 +81,6 @@ export function installPartPicker({viewer, renderer, camera, partName, onSelect}
         ? mesh.material[intersection.face?.materialIndex]
         : mesh.material;
       if (!material?.visible || material.opacity <= 0) continue;
-      let ancestor = mesh, visible = true;
-      while (ancestor) { if (!ancestor.visible) visible = false; ancestor = ancestor.parent; }
-      if (!visible) continue;
       if (renderer.localClippingEnabled &&
           material.clippingPlanes?.some(plane => plane.distanceToPoint(intersection.point) < 0)) continue;
 
@@ -109,7 +105,6 @@ export function installPartPicker({viewer, renderer, camera, partName, onSelect}
     }
     selection = {...hit, point: hit.mesh.worldToLocal(hit.point)};
     label.textContent = partName(hit.id);
-    onSelect?.(selection);
     update();
   });
 
@@ -117,6 +112,5 @@ export function installPartPicker({viewer, renderer, camera, partName, onSelect}
   return {
     setModel(root) { model = root; clear(); },
     update,
-    clear,
   };
 }
