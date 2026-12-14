@@ -2,7 +2,8 @@
 // guide playback (guide-player.js), part labels with leader lines and view panning.
 // A page supplies the elements and renders its own step UI from the player state.
 import * as THREE from 'three';
-import {installPartPicker} from './part-picker.js?v=demo-v120';
+import {installPartPicker} from './part-picker.js?v=optional-popup';
+import {installPartSelection} from './part-selection.js?v=viewer-layout';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -16,7 +17,7 @@ export function shortTitle(text, max = 46) {
   return cut.slice(0, sp > max / 2 ? sp : max) + '…';
 }
 
-export function startGuide({file, viewer, labelLayer, onReady, onChange, onError, onFrame, onOrientation, background = '#edf0eb', bottomInset = () => 0}) {
+export function startGuide({file, viewer, selectionCardHost, labelLayer, onReady, onChange, onError, onFrame, onOrientation, background = '#edf0eb', bottomInset = () => 0}) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: background === null});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -31,9 +32,14 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
   // Part labels start hidden; the page's Show labels button turns them on (?labels=1 starts with them on).
   const state = {player: null, director: null, guides: [], clips: [], manifest: {}, labelsOn: new URLSearchParams(location.search).get('labels') === '1'};
   const partObjects = new Map(), partNames = {};
+  const selection = installPartSelection({viewer, cardHost: selectionCardHost, renderer, camera,
+    partName: id => partNames[id] || pretty(id), onClear: () => picker.clear()});
   const picker = installPartPicker({
     viewer, renderer, camera,
-    partName: id => partNames[id] || pretty(id),
+    onSelect: hit => {
+      if (hit) { state.player?.pause(); state.director?.manual?.(); }
+      selection.select(hit);
+    },
   });
 
   function resize() {
@@ -111,19 +117,12 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
     try { views = await (await fetch('camera-views.json')).json(); } catch {}
     for (const p of state.manifest.parts || []) partNames[p.id] = p.label || pretty(p.id);
     state.guides = state.manifest.guides || [];
-    for (const guide of state.guides) {
-      const offset = guide.clipStartSeconds;
-      const clip = gltf.animations.find(item => item.name === guide.clip);
-      if (clip && offset > 0) {
-        for (const track of clip.tracks) track.shift(-offset);
-        clip.duration -= offset;
-      }
-    }
     state.clips = gltf.animations;
     state.director = createCameraDirector({THREE, camera, controls, root, views, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches});
     state.player = createGuidePlayer({THREE, mixer: new THREE.AnimationMixer(root), root, clips: gltf.animations, guides: state.guides,
       clipCameras: state.manifest.clipCameras || {}, director: state.director, ui: false, onChange});
-    Object.assign(state,{root,renderer,camera,controls,scene,partObjects});
+    Object.assign(state,{root,renderer,camera,controls,scene,partObjects,clearSelection:()=>picker.clear()});
+    selection.setModel(root);
     picker.setModel(root);
     resize();
     onReady?.(state);
@@ -148,7 +147,7 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
     state.player?.update(dt); onFrame?.(dt,state); controls.update(); renderer.render(scene, camera);
     if(onOrientation){const q=camera.quaternion.clone().invert(), length=Math.hypot(q.x,q.y,q.z);onOrientation(length?q.x/length:1,length?q.y/length:0,length?q.z/length:0,q.w);}
     if (state.player) updateLabels();
-    picker.update();
+    selection.update();
   });
 
   return {state, pan, setView, rotateView, auto: () => state.player && state.director?.auto(state.player.time),
@@ -161,6 +160,7 @@ export function drawTicks(container, steps, duration) {
   container.replaceChildren();
   if (!duration) return;
   for (const s of steps.slice(1)) {
+    if (!(s.startSeconds > 0 && s.startSeconds < duration)) continue;
     const t = document.createElement('i');
     t.style.left = `${(s.startSeconds / duration) * 100}%`;
     container.append(t);

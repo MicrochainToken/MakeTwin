@@ -1,4 +1,4 @@
-/* Regression for the intentionally pinned, pre-outline public demo. */
+/* Regression for the pinned public demo viewer. */
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -32,20 +32,22 @@ const path = require('node:path');
           document.querySelector('#time-label').textContent !== initial, initialTime);
         await page.locator('#play').click();
         await page.locator('#reset-view').click();
-        await page.evaluate(() => scrollTo(0, 0));
+        await page.locator('#viewer canvas').scrollIntoViewIfNeeded();
         const canvas = await page.locator('#viewer canvas').boundingBox();
         let selected = false;
         for (const [x, y] of [[.5,.5], [.4,.5], [.6,.5], [.5,.4], [.5,.6], [.3,.5]]) {
           await page.mouse.click(canvas.x + canvas.width*x, canvas.y + canvas.height*y);
-          if (await page.locator('.selected-part span').isVisible()) { selected = true; break; }
+          if (await page.locator('.part-selection-name').isVisible()) { selected = true; break; }
         }
-        assert(selected, 'Real model click shows the original name label');
-        const name = await page.locator('.selected-part span').textContent();
+        assert(selected, 'Real model click shows the selected part card');
+        const name = await page.locator('.part-selection-name').textContent();
         assert(name.trim());
-        assert.equal(await page.locator('.part-outline,.part-selection,.measure-card,.measure-svg').count(), 0,
-          'Public demo has no outline or measurement card');
-        assert(!requests.some(url => /part-selection\.js|measurement-preview\.js/.test(url)),
-          'Outline runtime is not requested');
+        await page.waitForFunction(() => document.querySelector('.part-outline path')?.getAttribute('d')?.includes(' Q'));
+        assert(await page.locator('.part-dimensions').isVisible());
+        const card = await page.locator('.part-selection').boundingBox();
+        const dropdown = await page.locator('#guide-select').boundingBox();
+        assert(card.y >= dropdown.y + dropdown.height, 'Part card sits below How it works');
+        assert(requests.some(url => /part-selection\.js/.test(url)), 'Outline runtime loads');
         const layout = await page.evaluate(() => ({
           stage: getComputedStyle(document.querySelector('.stage')).display,
           panel: getComputedStyle(document.querySelector('.showcase-readouts')).position,
@@ -63,7 +65,7 @@ const path = require('node:path');
         await page.close();
       }
     }
-    console.log('PASS: both pre-outline demos load, play, show original click-to-name labels and retain the original desktop layout');
+    console.log('PASS: both demos load, play, outline selected parts and show the details card');
   } finally {
     await fs.writeFile(path.join(out, 'demo-report.json'), JSON.stringify(report, null, 2));
     await browser.close();

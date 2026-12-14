@@ -1,14 +1,16 @@
 import {Raycaster, Vector2, Vector3} from 'three';
 
-export function installPartPicker({viewer, renderer, camera, partName}) {
+export function installPartPicker({viewer, renderer, camera, partName, onSelect}) {
   const canvas = renderer.domElement;
-  const popup = document.createElement('div');
-  popup.className = 'selected-part';
-  popup.hidden = true;
-  popup.setAttribute('role', 'status');
-  const label = document.createElement('span');
-  popup.append(label);
-  viewer.append(popup);
+  const popup = partName && document.createElement('div');
+  const label = popup && document.createElement('span');
+  if (popup) {
+    popup.className = 'selected-part';
+    popup.hidden = true;
+    popup.setAttribute('role', 'status');
+    popup.append(label);
+    viewer.append(popup);
+  }
 
   const ray = new Raycaster();
   const pointer = new Vector2();
@@ -18,12 +20,15 @@ export function installPartPicker({viewer, renderer, camera, partName}) {
 
   function clear() {
     selection = undefined;
-    popup.hidden = true;
-    label.textContent = '';
+    if (popup) {
+      popup.hidden = true;
+      label.textContent = '';
+    }
+    onSelect?.(null);
   }
 
   function update() {
-    if (!selection) return;
+    if (!popup || !selection) return;
     const {mesh, point} = selection;
     mesh.localToWorld(projected.copy(point)).project(camera);
     popup.hidden = Math.max(Math.abs(projected.x), Math.abs(projected.y), Math.abs(projected.z)) > 1;
@@ -81,6 +86,9 @@ export function installPartPicker({viewer, renderer, camera, partName}) {
         ? mesh.material[intersection.face?.materialIndex]
         : mesh.material;
       if (!material?.visible || material.opacity <= 0) continue;
+      let ancestor = mesh, visible = true;
+      while (ancestor) { if (!ancestor.visible) visible = false; ancestor = ancestor.parent; }
+      if (!visible) continue;
       if (renderer.localClippingEnabled &&
           material.clippingPlanes?.some(plane => plane.distanceToPoint(intersection.point) < 0)) continue;
 
@@ -104,13 +112,17 @@ export function installPartPicker({viewer, renderer, camera, partName}) {
       return;
     }
     selection = {...hit, point: hit.mesh.worldToLocal(hit.point)};
-    label.textContent = partName(hit.id);
-    update();
+    onSelect?.(selection);
+    if (popup) {
+      label.textContent = partName(hit.id);
+      update();
+    }
   });
 
   let model;
   return {
     setModel(root) { model = root; clear(); },
     update,
+    clear,
   };
 }
