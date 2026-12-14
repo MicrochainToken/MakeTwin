@@ -2,8 +2,8 @@
 // guide playback (guide-player.js), part labels with leader lines and view panning.
 // A page supplies the elements and renders its own step UI from the player state.
 import * as THREE from 'three';
-import {installPartPicker} from './part-picker.js';
-import {installPartSelection} from './part-selection.js';
+import {installPartPicker} from './part-picker.js?v=optional-popup';
+import {installPartSelection} from './part-selection.js?v=viewer-layout';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -17,7 +17,7 @@ export function shortTitle(text, max = 46) {
   return cut.slice(0, sp > max / 2 ? sp : max) + '…';
 }
 
-export function startGuide({file, viewer, labelLayer, onReady, onChange, onError, onFrame, onOrientation, background = '#edf0eb', bottomInset = () => 0}) {
+export function startGuide({file, viewer, selectionCardHost, labelLayer, onReady, onChange, onError, onFrame, onOrientation, background = '#edf0eb', bottomInset = () => 0}) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: background === null});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -32,11 +32,10 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
   // Part labels start hidden; the page's Show labels button turns them on (?labels=1 starts with them on).
   const state = {player: null, director: null, guides: [], clips: [], manifest: {}, labelsOn: new URLSearchParams(location.search).get('labels') === '1'};
   const partObjects = new Map(), partNames = {};
-  const selection = installPartSelection({viewer, renderer, camera,
+  const selection = installPartSelection({viewer, cardHost: selectionCardHost, renderer, camera,
     partName: id => partNames[id] || pretty(id), onClear: () => picker.clear()});
   const picker = installPartPicker({
     viewer, renderer, camera,
-    partName: id => partNames[id] || pretty(id),
     onSelect: hit => {
       if (hit) { state.player?.pause(); state.director?.manual?.(); }
       selection.select(hit);
@@ -148,7 +147,6 @@ export function startGuide({file, viewer, labelLayer, onReady, onChange, onError
     state.player?.update(dt); onFrame?.(dt,state); controls.update(); renderer.render(scene, camera);
     if(onOrientation){const q=camera.quaternion.clone().invert(), length=Math.hypot(q.x,q.y,q.z);onOrientation(length?q.x/length:1,length?q.y/length:0,length?q.z/length:0,q.w);}
     if (state.player) updateLabels();
-    picker.update();
     selection.update();
   });
 
@@ -162,6 +160,7 @@ export function drawTicks(container, steps, duration) {
   container.replaceChildren();
   if (!duration) return;
   for (const s of steps.slice(1)) {
+    if (!(s.startSeconds > 0 && s.startSeconds < duration)) continue;
     const t = document.createElement('i');
     t.style.left = `${(s.startSeconds / duration) * 100}%`;
     container.append(t);

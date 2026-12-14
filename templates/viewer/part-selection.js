@@ -18,8 +18,24 @@ export function outerContour(width,height,pixels){
   if(cur!==start||points.length<3)continue;let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1];}
   if(Math.abs(area)>maxArea){maxArea=Math.abs(area);best=points;}
  }
- // Keep corners, omit collinear pixel runs; round joins soften raster steps.
+ // Keep corners and omit collinear pixel runs.
  return best.filter((p,i)=>{const a=best[(i+best.length-1)%best.length],b=best[(i+1)%best.length];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0]);});
+}
+
+// Round each raster corner within one mask pixel, preserving narrow features.
+function smoothContourPath(points) {
+  if (points.length < 3) return '';
+  const toward = (point, neighbor) => {
+    const dx = neighbor[0] - point[0];
+    const dy = neighbor[1] - point[1];
+    const fraction = Math.min(0.5, 1 / Math.hypot(dx, dy));
+    return [point[0] + dx * fraction, point[1] + dy * fraction];
+  };
+  return points.map((point, i) => {
+    const before = toward(point, points[(i + points.length - 1) % points.length]);
+    const after = toward(point, points[(i + 1) % points.length]);
+    return `${i ? 'L' : 'M'}${before} Q${point} ${after}`;
+  }).join(' ') + ' Z';
 }
 
 const partId = object => {
@@ -34,20 +50,29 @@ const visible = object => {
 
 /* Display-only selection. Shares geometry read-only; never changes source materials,
    hierarchy or animation. Dimensions are local component bounds in model units. */
-export function installPartSelection({viewer, renderer, camera, partName, onClear}) {
+export function installPartSelection({viewer, cardHost, renderer, camera, partName, onClear}) {
   const card = document.createElement('aside');
   card.className = 'part-selection';
   card.hidden = true;
   card.setAttribute('aria-label', 'Selected part');
   card.innerHTML = `<button class="part-selection-close" type="button" aria-label="Clear part selection">×</button>
     <div role="status" aria-live="polite"><h2 class="part-selection-name"></h2>
-    <div class="part-size-row"><p class="part-size-label">Model size <span tabindex="0" role="img" aria-label="Size information" title="Outer dimensions from the generated model, longest to shortest. These are not verified real-world measurements.">?</span></p>
-    <div class="part-dimensions"></div></div></div>`;
-  viewer.append(card);
-  viewer.classList.add('has-part-selection');
+    <div class="part-size-row"><p class="part-size-label">Model size
+      <button class="part-size-help" type="button" aria-label="About the model size estimate" aria-expanded="false" aria-controls="part-size-explanation">?</button>
+    </p><div class="part-dimensions"></div></div></div>
+    <p class="part-size-explanation" id="part-size-explanation" hidden>These estimates come from the outer bounds of the selected part’s geometry in the generated 3D model. The viewer converts them to millimetres and lists them longest to shortest. The physical part may differ.</p>`;
+  const helpButton = card.querySelector('.part-size-help');
+  const explanation = card.querySelector('.part-size-explanation');
+  function showSizeHelp(open) {
+    explanation.hidden = !open;
+    helpButton.setAttribute('aria-expanded', String(open));
+  }
+  helpButton.onclick = () => showSizeHelp(explanation.hidden);
+  cardHost.append(card);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('part-outline');
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('preserveAspectRatio', 'none');
   const path = document.createElementNS(svg.namespaceURI, 'path');
   svg.append(path); viewer.append(svg);
   const maskScene = new THREE.Scene();
@@ -56,27 +81,16 @@ export function installPartSelection({viewer, renderer, camera, partName, onClea
   const proxies = new THREE.Group(); maskScene.add(proxies);
   let root, selected, lastSignature = '', lastDraw = -Infinity;
 
-  function positionCard() {
-    if (card.hidden) return;
-    const frame = viewer.getBoundingClientRect();
-    const guide = viewer.closest('.stage')?.querySelector('#guide-select');
-    const bounds = guide?.getBoundingClientRect();
-    const left = bounds?.width ? bounds.left : frame.left;
-    card.style.left = `${left - frame.left}px`;
-    card.style.maxWidth = `${Math.max(0, Math.min(frame.right, innerWidth - 12) - left - 12)}px`;
-  }
-  new ResizeObserver(positionCard).observe(viewer);
-  window.addEventListener('resize', positionCard);
-
   function clear() {
     selected = null; lastSignature = ''; card.hidden = true;
+    showSizeHelp(false);
     path.removeAttribute('d');
     for (const mesh of [...proxies.children]) {
       proxies.remove(mesh);
       for (const material of [mesh.material].flat()) material.dispose();
     }
   }
-  card.querySelector('button').onclick = () => { clear(); onClear?.(); };
+  card.querySelector('.part-selection-close').onclick = () => { clear(); onClear?.(); };
 
   function select(hit) {
     clear();
@@ -121,7 +135,6 @@ export function installPartSelection({viewer, renderer, camera, partName, onClea
     });
     dimensions.setAttribute('aria-label', mm.map(v => Number(v.toFixed(1))).join(' by ') + ' millimetres, longest to shortest');
     card.hidden = false; selected = {id:hit.id, meshes};
-    positionCard();
   }
 
   function update(now = performance.now()) {
@@ -136,7 +149,7 @@ export function installPartSelection({viewer, renderer, camera, partName, onClea
         ...[mesh.material].flat().flatMap(m => [m.visible, m.opacity, ...(m.clippingPlanes || []).flatMap(p => [...p.normal.toArray(), p.constant])])])].join(',');
     if (signature === lastSignature) return;
     lastSignature = signature;
-    const ratio = Math.min(1, 640 / Math.max(bounds.width, bounds.height));
+    const ratio = Math.min(2, 960 / Math.max(bounds.width, bounds.height));
     const width = Math.max(1, Math.round(bounds.width * ratio)), height = Math.max(1, Math.round(bounds.height * ratio));
     target.setSize(width, height);
     for (const proxy of proxies.children) {
@@ -162,7 +175,7 @@ export function installPartSelection({viewer, renderer, camera, partName, onClea
     }
     const points = outerContour(width, height, pixels);
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    path.setAttribute('d', points.length >= 3 ? points.map(([x,y],i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ') + ' Z' : '');
+    path.setAttribute('d', smoothContourPath(points));
   }
   return {setModel(model) { root = model; clear(); }, select, update, clear};
 }

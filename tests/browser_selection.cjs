@@ -23,6 +23,20 @@ const fs=require('node:fs/promises');const path=require('node:path');
   }
   assert(clicked,'Click selects an actual mesh');
   await page.waitForFunction(()=>document.querySelector('.part-outline path').getAttribute('d')?.length>10);
+  assert.match(await page.locator('.part-outline path').getAttribute('d'), / Q/, 'Outline rounds the mask corners');
+  const outline = await page.locator('.part-outline').boundingBox();
+  for (const edge of ['x', 'y', 'width', 'height']) {
+   assert(Math.abs(outline[edge] - canvas[edge]) < 1, `Outline matches canvas ${edge}`);
+  }
+  const sizeHelp = page.getByRole('button', {name:'About the model size estimate'});
+  const sizeExplanation = page.locator('#part-size-explanation');
+  assert(!await sizeExplanation.isVisible());
+  await sizeHelp.click();
+  assert.equal(await sizeHelp.getAttribute('aria-expanded'), 'true');
+  assert(await sizeExplanation.isVisible());
+  assert.match(await sizeExplanation.textContent(), /outer bounds.*generated 3D model/);
+  await sizeHelp.press('Enter');
+  assert(!await sizeExplanation.isVisible());
   const selectedName=await page.locator('.part-selection-name').textContent();assert(selectedName);
   const contour = await page.evaluate(async()=>{
    const {outerContour}=await import(new URL('part-selection.js',location.href));
@@ -39,7 +53,9 @@ const fs=require('node:fs/promises');const path=require('node:path');
   assert(!layout.overflow,'Numbers/unit fit the card');
   const appearance = await page.locator('.part-selection').evaluate(el => ({
     left: el.getBoundingClientRect().left,
+    top: el.getBoundingClientRect().top,
     guideLeft: document.querySelector('#guide-select').getBoundingClientRect().left,
+    guideBottom: document.querySelector('#guide-select').getBoundingClientRect().bottom,
     grey: getComputedStyle(el).backgroundColor,
     panelGrey: getComputedStyle(document.querySelector('.showcase-readouts')).backgroundColor,
     nameSize: parseFloat(getComputedStyle(el.querySelector('h2')).fontSize),
@@ -47,6 +63,8 @@ const fs=require('node:fs/promises');const path=require('node:path');
     values: [...el.querySelectorAll('.part-size-value')].map(n => n.textContent),
   }));
   assert(Math.abs(appearance.left - appearance.guideLeft) <= 1, 'Card aligns with How it works');
+  assert(appearance.top > appearance.guideBottom && appearance.top - appearance.guideBottom <= 16,
+    'Card sits directly below How it works');
   assert.equal(appearance.grey, appearance.panelGrey, 'Card uses the shared panel grey');
   assert(appearance.nameSize > appearance.dimensionSize, 'Part name is the primary text');
   for (const value of appearance.values) assert(/^\d+(\.\d)?( mm)?$/.test(value), 'At most one decimal place');

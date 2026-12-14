@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f7f5">
 <title>MakeTwin product explorer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="guide.css?v=part-picker">
+<link rel="stylesheet" href="guide.css?v=viewer-layout">
 <style>
   /* Layout B: full-width 3D view, caption over the model, slim numbered step strip. */
   .download-link{font-size:11px;display:flex;align-items:center;gap:7px;color:#606962;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;white-space:nowrap;flex:none}
@@ -24,11 +24,6 @@
   .picker select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;max-width:320px;color:var(--ink)}
   .stage{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 15px 50px #253a2c04}
   .strip{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#fcfdfb}
-  .strip>span{font-size:9px;letter-spacing:1.2px;color:#8b928c;font-weight:600;white-space:nowrap}
-  #dots{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
-  #dots button{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #dce1da;font-size:9px;color:#949c94;background:#fff}
-  #dots button.done{border-color:#c7d8cc;color:#63856b;background:#edf3ec}
-  #dots button.current{background:#776394;border-color:#776394;color:#fff}
   .step-instruction{position:absolute;bottom:22px;z-index:3;border:1px solid #e1e5dc;border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px #2a35290f;}
   .step-instruction small{display:block;font-size:9px;letter-spacing:1.2px;color:#9b91a7;font-weight:600;margin-bottom:5px}
   .step-instruction p{margin:0;font:400 18px/1.45 var(--serif);color:#2f2a38;letter-spacing:-.2px}
@@ -48,7 +43,7 @@
 <link rel="stylesheet" href="explorer.css?v=viewer-cleanup">
 <link rel="stylesheet" href="maketwin.css?v=viewer-cleanup">
 <script type="importmap">{"imports": {"three": "./vendor-build-three.module.js", "three/addons/loaders/GLTFLoader.js": "./vendor-examples-jsm-loaders-GLTFLoader.js", "three/addons/controls/OrbitControls.js": "./vendor-examples-jsm-controls-OrbitControls.js", "three/addons/environments/RoomEnvironment.js": "./vendor-examples-jsm-environments-RoomEnvironment.js"}}</script>
-<link rel="stylesheet" href="reference-ui.css?v=viewer-cleanup">
+<link rel="stylesheet" href="reference-ui.css?v=viewer-layout">
 </head>
 <body>
 <header class="site-header">
@@ -60,9 +55,11 @@
     <div><h1 id="guide-title">Product Name</h1></div>
     <div class="download-actions"><a class="download-link" id="download" download><span aria-hidden="true">↓</span> Download 3D model (GLB)</a><a class="download-link" id="download-json" download><span aria-hidden="true">↓</span> Download Metadata (JSON)</a></div>
   </div>
+  <div id="gesture-hint">Click a part to identify it <span>·</span> Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Shift + drag to pan</div>
   <div class="stage">
-    <div class="strip"><span id="count">STEP 1 / 1</span><div id="dots" role="group" aria-label="Steps"></div><div class="picker" id="picker"><label for="guide-select">GUIDE</label><select id="guide-select"><option value="" disabled selected>Guide dropdown</option></select></div>      <div class="viewer-top"><div class="viewer-tools">
-          <button id="toggle-labels" class="labels-button" type="button" aria-pressed="false">Show labels</button>
+    <div class="strip"><div class="picker" id="picker"><label for="guide-select">GUIDE</label><select id="guide-select"><option value="" disabled selected>Guide dropdown</option></select></div></div>
+    <section class="viewer-panel" aria-label="Interactive 3D demonstration">
+      <div class="viewer-top"><div class="viewer-tools">
           <button id="reset-view" class="icon-button reset-button" aria-label="Reset viewing angle" title="Reset viewing angle"><span aria-hidden="true">↻</span><small>Reset</small></button>
           <div class="orientation" role="group" aria-label="Rotate model to a standard view">
             <div class="view-cube">
@@ -74,16 +71,11 @@
               <button class="cube-face cube-bottom" data-view="bottom" aria-label="Bottom view">Bottom</button>
             </div>
           </div>
-      </div></div></div>
-    <section class="viewer-panel" aria-label="Interactive 3D demonstration">
+      </div></div>
 
-
-
-        <div id="gesture-hint">Click a part to identify it <span>·</span> Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Shift + drag to pan</div>
       <div id="viewer">
         <div id="loading"><div class="loading-ring"></div><p>Getting the model ready…</p></div>
         <div id="labels" aria-hidden="true"></div>
-
       </div>
       <div class="step-instruction" aria-live="polite"><small id="cap-step">STEP 01</small><p id="cap-text"></p><div class="tip" id="cap-tip" hidden></div></div>
     </section>
@@ -96,7 +88,7 @@
       <div class="timeline-wrap"><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Whole guide progress"><div class="ticks" id="ticks"></div></div>
       <span id="time-label">0:00 / 0:00</span>
       <button id="speed" class="speed-button" aria-label="Playback speed">1×</button>
-      <div class="step-buttons"><button id="back" class="back-button" aria-label="Previous step"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><button id="next" class="next-button"><span id="next-label">Next step</span><span aria-hidden="true">→</span></button></div>
+      <div class="step-buttons"><button id="toggle-labels" class="labels-button" type="button" aria-pressed="false" aria-controls="labels" hidden>Show labels</button><button id="back" class="back-button" aria-label="Previous step"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><button id="next" class="next-button"><span id="next-label">Next step</span><span aria-hidden="true">→</span></button></div>
     </div>
   </div>
   <div class="below-guide"><span class="leaf-icon" aria-hidden="true">✧</span><p>Explore the components and follow the mechanism. <strong>Illustrative exhibit. Use the manufacturer’s instructions for the physical machine.</strong></p><button id="restart">Start over</button></div>
@@ -105,7 +97,7 @@
 <script src="camera-director.js"></script>
 <script src="guide-player.js"></script>
 <script type="module">
-import {startGuide, pretty, fmt, drawTicks} from './guide-core.js?v=part-picker';
+import {startGuide, pretty, fmt, drawTicks} from './guide-core.js?v=viewer-layout';
 import {installExplorer} from './explorer-controller.js?v=separation-grid-2';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), file = params.get('model') || 'model.glb';
@@ -113,28 +105,20 @@ if (params.get('embed')) document.body.classList.add('embed');
 $('download').href = file;
 const metadataLink = $('download-json');
 metadataLink.href = file.replace(/\.glb(?:\?.*)?$/, '.manifest.json');
-let current = -1, displayManifest = {};
+let current = -1;
 
-function buildDots(p) {
-  const dots = $('dots'); dots.replaceChildren(); current = -1;
-  p.guide.steps.forEach((s, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = String(i + 1).padStart(2, '0');
-    b.title = s.instruction; b.setAttribute('aria-label', `Step ${i + 1}: ${s.instruction}`);
-    b.onclick = () => p.playStep(i); dots.append(b);
-  });
-
+function updateTimeline(p) {
+  current = -1;
   drawTicks($('ticks'), p.guide.steps, p.duration);
 }
 
 function render(p) {
   const steps = p.guide.steps, i = p.stepIndex(), n = steps.length, s = steps[i];
   if (i !== current) {
-    [...$('dots').children].forEach((b, k) => { b.classList.toggle('current', k === i); b.classList.toggle('done', k < i); });
-    $('dots').children[i]?.scrollIntoView({block: 'nearest', inline: 'center'});
-    $('count').textContent = `STEP ${i + 1} / ${n}`;
     $('cap-step').textContent = n > 1 ? `STEP ${String(i + 1).padStart(2, '0')}` : 'ANIMATION';
     $('cap-text').textContent = s.instruction;
     $('cap-tip').hidden = !s.tip; $('cap-tip').textContent = s.tip || '';
+    $('toggle-labels').hidden = !s.camera?.parts?.length;
     $('back').disabled = i === 0;
     $('next-label').textContent = i === n - 1 ? 'Start over' : 'Next step';
     current = i;
@@ -143,26 +127,29 @@ function render(p) {
   $('timeline').value = p.duration ? Math.round(p.time / p.duration * 1000) : 0;
   $('time-label').textContent = `${fmt(p.time)} / ${fmt(p.duration)}`;
   $('speed').textContent = `${p.speed}×`;
-  const metrics=ShowcaseState.readout(p,displayManifest);
-  $('metric-parts').textContent=metrics.components||'—';
-  $('metric-speed').textContent=`${metrics.speed}×`;
-  renderMetric(metrics.metric);
 }
 
-function renderMetric(metric) {
-  $('metric-label').hidden = $('metric-value').hidden = !metric;
-  $('metric-label').textContent = metric?.label || '';
-  $('metric-value').textContent = metric ? `${metric.value.toFixed(metric.precision)}${metric.unit === '°' || metric.unit === '%' ? '' : ' '}${metric.unit}`.trim() : '';
+function renderReadouts(state) {
+  if (!state.player) return;
+  const {components, speed, metric} = ShowcaseState.readout(state.player, state.manifest);
+  $('metric-parts').textContent = components || '—';
+  $('metric-speed').textContent = `${speed}×`;
+  const visibleMetric = state.explorer?.active ? null : metric;
+  $('metric-label').hidden = $('metric-value').hidden = !visibleMetric;
+  $('metric-label').textContent = visibleMetric?.label || '';
+  $('metric-value').textContent = visibleMetric ? `${visibleMetric.value.toFixed(visibleMetric.precision)}${visibleMetric.unit === '°' || visibleMetric.unit === '%' ? '' : ' '}${visibleMetric.unit}`.trim() : '';
 }
 const caption = document.querySelector('.step-instruction');
-const g = startGuide({onFrame:(dt,state)=>{state.explorer?.update(dt); if(state.player)renderMetric(state.explorer?.active ? null : ShowcaseState.readout(state.player,state.manifest).metric);},file, viewer: $('viewer'), labelLayer: $('labels'), onChange: render, background: null,
+const g = startGuide({onFrame(dt, state) {
+  state.explorer?.update(dt);
+  renderReadouts(state);
+},file, viewer: $('viewer'), selectionCardHost: $('picker'), labelLayer: $('labels'), onChange: render, background: null,
   onOrientation: (x,y,z,w) => { document.querySelector('.view-cube').style.transform = `matrix3d(${new DOMMatrix().rotateAxisAngle(-x,y,-z,2*Math.acos(Math.max(-1,Math.min(1,w)))*180/Math.PI).toFloat64Array().join(',')})`; },
-  bottomInset: () => 0,
+  bottomInset: () => caption.offsetHeight + 22,
   onError: e => {
     $('loading').textContent = `Could not load ${file}: ${e.message || e}. Open the complete output through a local web server.`;
   },
   async onReady(state) {
-    displayManifest=state.manifest;
     const productName = params.get('title') || state.manifest.product?.name || state.manifest.title || pretty(file.split('/').pop().split('?')[0].replace(/\.glb$/i, ''));
     $('guide-title').textContent = productName === 'Model' ? 'Product explorer' : productName;
     document.title = $('guide-title').textContent + ' | MakeTwin';
@@ -174,7 +161,7 @@ const g = startGuide({onFrame:(dt,state)=>{state.explorer?.update(dt); if(state.
     sel.querySelector('option[value=""]')?.remove();
     $('picker').hidden = sel.options.length < 1;
     if (p) {
-      const open = id => { p.select(id); sel.value = id; buildDots(p); render(p); p.playStep(0); };
+      const open = id => { p.select(id); sel.value = id; updateTimeline(p); render(p); p.playStep(0); };
       sel.onchange = () => open(sel.value);
       const start = params.get('clip');
       open(start && state.clips.some(c => c.name === start) ? start : ShowcaseState.primary(state.clips,state.guides));
@@ -182,15 +169,20 @@ const g = startGuide({onFrame:(dt,state)=>{state.explorer?.update(dt); if(state.
       // Static products still support orbit, selection and the authored take-apart layout.
       caption.hidden = true;
       document.querySelector('.controls').hidden = true;
-      $('dots').hidden = true;
       $('tour').disabled = $('restart').disabled = true;
       $('metric-parts').textContent = state.manifest.parts?.length || state.partObjects.size;
     }
     $('loading').hidden = true;
     state.explorer=await installExplorer(state, $('explorer-panel'), file);
-    for(const element of [document.querySelector('.controls'),$('dots'),$('guide-select'),$('restart')]){
-      for(const event of ['click','input','change'])element.addEventListener(event,()=>{state.clearSelection?.();state.explorer?.restore();},true);
+    const restoreGuideView = () => {
+      state.clearSelection?.();
+      state.explorer?.restore();
+    };
+    for (const id of ['tour', 'replay', 'play', 'speed', 'back', 'next', 'restart']) {
+      $(id).addEventListener('click', restoreGuideView, true);
     }
+    sel.addEventListener('change', restoreGuideView, true);
+    $('timeline').addEventListener('input', restoreGuideView, true);
   }});
 const P = () => g.state.player;
 const cube = document.querySelector('.view-cube');
@@ -208,7 +200,7 @@ cube.addEventListener('pointercancel', () => {drag=null;});
 document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {if(!suppressClick)g.setView(button.dataset.view);});
 
 $('play').onclick = () => P()?.toggle();
-$('tour').onclick = () => {const p=P();if(!p)return;const id=ShowcaseState.primary(g.state.clips,g.state.guides);p.select(id);$('guide-select').value=id;buildDots(p);p.playAll();};
+$('tour').onclick = () => {const p=P();if(!p)return;const id=ShowcaseState.primary(g.state.clips,g.state.guides);p.select(id);$('guide-select').value=id;updateTimeline(p);p.playAll();};
 $('replay').onclick = () => P()?.replayStep();
 $('timeline').oninput = e => { const p = P(); if (!p) return; p.pause(); p.seek(Number(e.target.value) / 1000 * p.duration); };
 const speeds = [1, 1.5, 2, .5];
